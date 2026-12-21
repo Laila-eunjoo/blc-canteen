@@ -162,7 +162,7 @@ bkNow:['지금 백업 파일 받기','Download backup now'],restore:['백업에�
 bkOff:['자동 백업 꺼짐','Auto-backup off'],bkReconnect:['백업 다시 연결 (클릭)','Reconnect backup (click)'],bkAt:['백업','Backup'],bkFail:['백업 실패','Backup failed'],
 bkUnsupported:['이 브라우저는 자동 백업 폴더를 지원하지 않습니다. Chrome 또는 Edge를 사용하세요.','This browser cannot auto-backup to a folder. Use Chrome or Edge.'],
 bkConnected:['연결된 폴더','Connected folder'],lastBk:['마지막 백업','Last backup'],never:['없음','never'],
-needName:['이름을 입력하세요','Enter a name'],needAmount:['금액을 입력하세요','Enter an amount'],needMemo:['메모를 입력하세요','Enter a note'],badFile:['매점 백업 파일이 아닙니다','Not a canteen backup file'],
+needName:['이름을 입력하세요','Enter a name'],needAmount:['금액을 입력하세요','Enter an amount'],needMemo:['메모를 입력하세요','Enter a note'],badFile:['매점 백업 파일이 아닙니다','Not a canteen backup file'],notBackup:['백업 파일이 아닙니다. canteen-backup-….json 이름의 파일을 고르세요','Not a backup file. Pick the file named canteen-backup-….json'],backupInCards:['이것은 백업 파일입니다. 설정 › 백업에서 복원을 쓰세요','This is a backup file. Use Settings › Restore from backup'],
 saved:['저장되었습니다','Saved'],restored:['복원되었습니다','Restored'],hasTx:['거래 기록이 있어 삭제할 수 없습니다. 대신 [중지]로 바꾸세요.','Has transactions, so it cannot be deleted. Disable it instead.'],
 delAsk:['삭제할까요?','Delete?'],ok:['확인','OK'],yes:['예','Yes'],printN:['장 인쇄','cards — print'],noQr:['qrcode.js 파일이 없습니다. canteen.html과 같은 폴더에 두세요.','qrcode.js is missing. Keep it in the same folder as canteen.html.'],
 barcode:['바코드','Barcode'],stock:['재고','Stock'],restock:['입고','Restock'],addQty:['들어온 수량','Quantity received'],soldOut:['품절','Out'],
@@ -471,7 +471,7 @@ function renderPeople(){
   let held=0,owed=0;S.people.forEach(p=>{const b=balOf(p.id);if(b>0)held+=b;else owed-=b});
   view.innerHTML=`<div class="stats"><div class="stat"><b>${S.people.filter(p=>p.active).length}</b><span>${t('count')}</span></div><div class="stat"><b>${fmt(held)}</b><span>${t('totalBal')}</span></div><div class="stat"><b class="${owed?'neg':''}">${fmt(owed)}</b><span>${t('totalCredit')}</span></div></div>
   <div class="card"><div class="row" style="margin-bottom:12px"><input id="pq" placeholder="${t('search')}" value="${esc(peopleQ)}" style="max-width:240px"><span class="sp"></span>
-    <button class="primary" data-act="personDlg">+ ${t('add')}</button><button data-act="bulkDlg">${t('bulkAdd')}</button><button data-act="printDlg">🖨 ${t('printCards')}</button><button data-act="cardsPick">📥 ${t('cardsImport')}</button><input type="file" id="p_cards" accept=".json,application/json" style="display:none"></div>
+    <button class="primary" data-act="personDlg">+ ${t('add')}</button><button data-act="bulkDlg">${t('bulkAdd')}</button><button data-act="printDlg">🖨 ${t('printCards')}</button><button data-act="cardsPick">📥 ${t('cardsImport')}</button><input type="file" id="p_cards" style="display:none"></div>
   <div class="tablewrap"><table><thead><tr><th>${t('name')}</th><th>${t('role')}</th><th>${t('group')}</th><th>${t('card')}</th><th class="num">${t('balance')}</th><th></th></tr></thead><tbody id="ptb">${peopleRows()}</tbody></table></div></div>`;
 }
 function newCode(){for(;;){const a=new Uint32Array(12);crypto.getRandomValues(a);let c=String(1+a[0]%9);for(let i=1;i<12;i++)c+=a[i]%10;if(!isKnownCode(c))return c}}
@@ -835,7 +835,7 @@ function renderSettings(){
    <div class="row"><button data-act="pinDlg">${t('pinSet')}</button>${S.settings.pinHash?`<button class="danger" data-act="pinClear">${t('pinClear')}</button>`:''}</div></div>
   <div class="card" style="max-width:640px"><h2>${t('backup')}</h2><p class="mute">${fs?t('bkHelp'):t('bkUnsupported')}</p>
    <p>${t('bkConnected')}: <b>${dirH?esc(dirH.name):'—'}</b>${dirH&&!dirOK?` <span class="neg">(${t('bkReconnect')})</span>`:''}<br>${t('lastBk')}: <b>${lastBackup?dt(lastBackup):t('never')}</b>${backupErr?`<br><span class="neg">${t('bkFail')}: ${esc(backupErr)}</span>`:''}</p>
-   <div class="row">${fs?`<button class="primary" data-act="bkFolder">${t('bkFolder')}</button>`:''}<button data-act="bkNow">${t('bkNow')}</button><button class="danger" data-act="restorePick">${t('restore')}</button><input type="file" id="s_file" accept=".json,application/json" style="display:none"></div></div>`;
+   <div class="row">${fs?`<button class="primary" data-act="bkFolder">${t('bkFolder')}</button>`:''}<button data-act="bkNow">${t('bkNow')}</button><button class="danger" data-act="restorePick">${t('restore')}</button><input type="file" id="s_file" style="display:none"></div></div>`;
 }
 async function hashPin(s){if(crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('canteen:'+s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}return 'plain:'+s}
 let pinNext=null;
@@ -987,10 +987,12 @@ document.addEventListener('change',e=>{
   const k=e.target.dataset&&e.target.dataset.chg;
   if(k){H[k]=e.target.value;if(H.from>H.to){if(k==='from')H.to=H.from;else H.from=H.to}renderHistory()}
   if(e.target.id==='p_cards'&&e.target.files[0]){const fr=new FileReader();fr.onload=()=>{let o;try{o=JSON.parse(fr.result)}catch(_){o=null}
-    if(!o||o.app!=='school-canteen-cards'||!Array.isArray(o.cards)){toast(t('badCardsFile'),'err');return}importCards(o.cards)};fr.readAsText(e.target.files[0]);e.target.value=''}
-  if(e.target.id==='s_file'&&e.target.files[0]){const fr=new FileReader();fr.onload=()=>{let o;try{o=JSON.parse(fr.result)}catch(_){o=null}
-    if(!o||o.app!=='school-canteen'||!Array.isArray(o.tx)||!Array.isArray(o.people)){toast(t('badFile'),'err');return}
-    ask(`${t('restoreAsk')} (${o.people.length} / ${o.tx.length})`,()=>restoreFrom(o))};fr.readAsText(e.target.files[0]);e.target.value=''}
+    if(o&&o.app==='school-canteen'){toast(t('backupInCards'),'err');return}
+    if(!o||o.app!=='school-canteen-cards'||!Array.isArray(o.cards)){toast(t('badCardsFile'),'err');return}importCards(o.cards)};fr.onerror=()=>toast(`${t('badCardsFile')} (${fr.error&&fr.error.message||''})`,'err');fr.readAsText(e.target.files[0]);e.target.value=''}
+  if(e.target.id==='s_file'&&e.target.files[0]){const fname=e.target.files[0].name;const fr=new FileReader();fr.onload=()=>{let o;try{o=JSON.parse(fr.result)}catch(_){o=null}
+    if(o&&o.app==='school-canteen-cards'&&Array.isArray(o.cards)){importCards(o.cards);return}
+    if(!o||o.app!=='school-canteen'||!Array.isArray(o.tx)||!Array.isArray(o.people)){toast(`${t('notBackup')} (${fname})`,'err');return}
+    ask(`${t('restoreAsk')} (${o.people.length} / ${o.tx.length})`,()=>restoreFrom(o))};fr.onerror=()=>toast(`${t('notBackup')} (${fname}: ${fr.error&&fr.error.message||''})`,'err');fr.readAsText(e.target.files[0]);e.target.value=''}
 });
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&modalOpen())closeModal();
