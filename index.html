@@ -128,7 +128,10 @@ button.big{font-size:20px;padding:16px;border-radius:12px}
 <div id="printArea"></div>
 <style id="pageCss"></style>
 <script src="qrcode.js"></script>
-
+<script>window.FB_CONFIG={"projectId":"blc-canteen","appId":"1:1043728369610:web:515fc9e0fd676962e5f133","storageBucket":"blc-canteen.firebasestorage.app","apiKey":"AIzaSyDm_x41kOo9YaYuItptywQg7c9AsEEHIGo","authDomain":"blc-canteen.firebaseapp.com","messagingSenderId":"1043728369610","projectNumber":"1043728369610","version":"2"};</script>
+<script src="firebase-app-compat.js"></script>
+<script src="firebase-auth-compat.js"></script>
+<script src="firebase-firestore-compat.js"></script>
 <script>
 'use strict';
 /* ───────── text (ko / en) ───────── */
@@ -154,9 +157,25 @@ sale:['판매','Sale'],voidT:['취소','Void'],voided:['취소됨','Voided'],voi
 csv:['엑셀(CSV) 내보내기','Export CSV'],byProduct:['물품별 판매','Sales by product'],qty:['수량','Qty'],noTx:['거래가 없습니다','No transactions'],
 txCount:['거래 수','Transactions'],adjusts:['조정','Adjustments'],byName:['이름 선택','by name'],
 shopName:['매점 이름','Canteen name'],currency:['화폐 기호','Currency symbol'],language:['언어','Language'],
-pin:['관리자 PIN','Admin PIN'],pinHelp:['PIN을 설정하면 판매 화면 외의 탭(충전·수정·내역·설정)은 PIN을 입력해야 열립니다.','With a PIN set, every tab except Sell (top-up, edit, history, settings) needs the PIN.'],
-pinSet:['PIN 설정/변경','Set / change PIN'],pinClear:['PIN 해제','Remove PIN'],pinEnter:['관리자 PIN을 입력하세요','Enter the admin PIN'],pinWrong:['PIN이 틀렸습니다','Wrong PIN'],
-pinNew:['새 PIN (4자리 이상)','New PIN (4+ characters)'],pinOn:['설정됨','Set'],pinOff:['설정 안 됨','Not set'],
+pin:['잠금 PIN','Lock PIN'],pinHelp:['잠금 PIN을 설정하면 [사람·잔액] [물품] [내역] [설정] 탭은 열 때마다 각각 PIN을 물어보고, 다른 탭으로 가면 다시 잠깁니다. [판매]는 잠기지 않습니다. 모든 기기에 같은 PIN이 적용됩니다. 직원이 함부로 열지 못하게 하는 잠금이며 강한 보안 장치는 아닙니다.','With a lock PIN set, People, Products, History and Settings each ask for the PIN when opened and lock again when you leave them. Sell is never locked. The same PIN applies on every device. It keeps staff out of those screens; it is not strong security.'],
+pinSet:['잠금 PIN 설정','Set lock PIN'],pinChange:['잠금 PIN 변경','Change lock PIN'],pinClear:['잠금 PIN 해제','Remove lock PIN'],pinEnter:['잠금 PIN을 입력하세요','Enter the lock PIN'],pinWrong:['PIN이 틀렸습니다','Wrong PIN'],
+pinNew:['새 잠금 PIN (숫자 4–8자리)','New lock PIN (4–8 digits)'],pinOn:['설정됨','Set'],pinOff:['설정 안 됨','Not set'],pinCur:['현재 잠금 PIN','Current lock PIN'],pinAgain:['새 PIN 한 번 더','New PIN again'],
+pinFmt:['숫자 4–8자리로 입력하세요','Enter 4 to 8 digits'],pinMismatch:['두 PIN이 다릅니다','The two PINs are different'],pinLocked:['5번 틀려서 잠겼습니다. 다시 시도까지','Locked after 5 wrong tries. Try again in'],minN:['분','min'],
+pinNone:['잠금 PIN이 없습니다 — 지금은 모든 탭이 누구에게나 열려 있습니다.','No lock PIN yet — every tab is open to anyone.'],
+syncOk:['동기화됨','Synced'],syncing:['동기화 중…','Syncing…'],offline:['오프라인','Offline'],waitingN:['건 대기','waiting'],signInNeeded:['로그인 필요','Sign-in needed'],syncErr:['동기화 오류','Sync error'],
+siTitle:['매점 PIN 입력','Enter canteen PIN'],siHelp:['모든 기기가 같은 매점 PIN 하나로 로그인합니다. 한 번 로그인하면 이 기기는 계속 로그인되어 있고, 인터넷이 끊겨도 열립니다.','Every device signs in with the one canteen PIN. After signing in once this device stays signed in and opens even without internet.'],
+siGo:['로그인','Sign in'],siFirst:['처음 설정하기 (첫 기기에서 한 번만)','First time? Set up the canteen PIN'],siSetupTitle:['매점 PIN 설정','Set up canteen PIN'],
+siSetupHelp:['이 매점의 첫 기기입니다. 숫자 6–12자리 PIN을 정하세요. 다른 기기는 모두 이 PIN으로 로그인합니다.','This is the first device for this canteen. Choose a 6–12 digit PIN; every other device signs in with it.'],
+siSetupGo:['설정하고 시작','Set up and start'],siAgain:['같은 PIN 한 번 더','Same PIN again'],siFmt:['숫자 6–12자리로 입력하세요','Enter 6 to 12 digits'],
+siWrong:['PIN이 틀렸습니다','Wrong PIN'],siWrongFirst:['PIN이 틀렸습니다. 이 매점의 첫 기기라면 아래 [처음 설정하기]를 누르세요.','Wrong PIN. If this is the first device for this canteen, use "Set up the canteen PIN" below.'],
+siMany:['시도가 너무 많습니다. 몇 분 뒤에 다시 하세요.','Too many tries. Wait a few minutes, then try again.'],siNet:['처음 로그인할 때는 인터넷이 필요합니다. 연결을 확인하세요.','Signing in needs internet the first time. Check the connection.'],
+siExists:['매점 PIN이 이미 설정되어 있습니다. 그 PIN으로 로그인하세요.','The canteen PIN is already set up. Sign in with it.'],siNotEnabled:['Firebase에서 이메일/비밀번호 로그인이 켜져 있지 않습니다.','Email/Password sign-in is not enabled in Firebase.'],
+cloud:['클라우드 동기화','Cloud sync'],cloudHelp:['판매·충전·사람·물품·설정이 모든 기기에 공유됩니다. 인터넷이 끊겨도 판매는 계속되고, 다시 연결되면 자동으로 올라갑니다.','Sales, top-ups, people, products and settings are shared by every device. Selling continues without internet; changes upload by themselves when the connection returns.'],
+pendingN:['올라가지 않은 변경','Changes waiting to upload'],rejectedN:['서버가 거부한 기록','Records refused by the server'],cpin:['매점 PIN 변경','Change canteen PIN'],
+cpinHelp:['바꾸면 다른 기기들은 새 PIN으로 다시 로그인해야 합니다.','After a change, the other devices must sign in again with the new PIN.'],cpinCur:['현재 매점 PIN','Current canteen PIN'],cpinNew:['새 매점 PIN (숫자 6–12자리)','New canteen PIN (6–12 digits)'],cpinDone:['매점 PIN이 바뀌었습니다','Canteen PIN changed'],
+signOut:['로그아웃','Sign out'],signOutAsk:['이 기기에서 로그아웃할까요? 다시 쓰려면 매점 PIN이 필요합니다.','Sign out on this device? The canteen PIN is needed to use it again.'],
+signOutPend:['아직 올라가지 않은 변경이 있습니다. 이 기기에 남아 있다가 다시 로그인하면 올라갑니다:','Some changes have not uploaded yet. They stay on this device and upload after the next sign-in:'],
+restoreAskCloud:['이 기기의 데이터를 백업 파일 내용으로 바꾸고 클라우드에 올립니다 — 모든 기기의 사람·물품·설정이 백업 내용이 됩니다. 클라우드에만 있는 거래는 지우지 않으므로 복원 후 다시 내려와 함께 보입니다. 같은 거래가 두 번 들어가지는 않습니다. 계속할까요?','This replaces the data on THIS device with the backup file and uploads it to the cloud: people, products and settings on every device become the backup\'s. Transactions that exist only in the cloud are NOT deleted; they download again and show next to the backup. No transaction is ever added twice. Continue?'],
 backup:['백업','Backup'],bkFolder:['자동 백업 폴더 선택','Choose auto-backup folder'],bkHelp:['폴더를 한 번 지정하면 거래가 생길 때마다 그 폴더에 날짜별 백업 파일이 저장됩니다. USB나 클라우드 동기화 폴더(예: Google Drive)를 권장합니다.','Pick a folder once; a dated backup file is written there after every transaction. A USB drive or a cloud-synced folder (e.g. Google Drive) is recommended.'],
 bkNow:['지금 백업 파일 받기','Download backup now'],restore:['백업에서 복원','Restore from backup'],restoreAsk:['현재 데이터를 모두 지우고 이 백업 파일의 내용으로 바꿉니다. 계속할까요?','This erases all current data and replaces it with the backup file. Continue?'],
 bkOff:['자동 백업 꺼짐','Auto-backup off'],bkReconnect:['백업 다시 연결 (클릭)','Reconnect backup (click)'],bkAt:['백업','Backup'],bkFail:['백업 실패','Backup failed'],
@@ -203,7 +222,7 @@ stChars:['자','chars'],stTotal:['걸린 시간','took'],
 cardsImport:['카드 파일 가져오기','Import card file'],badCardsFile:['카드 파일(cards-*.json)이 아닙니다','Not a card file (cards-*.json)'],
 cardsAdded:['카드 추가:','Cards added:'],receipt:['영수증','Receipt'],customer:['고객','Customer'],rcBefore:['결제 전 잔액','Balance before'],rcAfter:['남은 잔액','Balance now'],rcCredit:['외상','On credit'],rcThanks:['감사합니다','Thank you!'],rcVoid:['취소된 거래','VOIDED'],rcAutoLbl:['결제가 끝나면 영수증 자동 인쇄','Print a receipt after every payment'],rcWidthLbl:['영수증 용지 폭','Receipt paper width'],rcTest:['시험 인쇄','Test print'],rcHelp:['USB로 직접 연결된 영수증 프린터가 있으면 결제 즉시 인쇄 창 없이 바로 나옵니다. 연결이 안 되어 있으면 인쇄 창이 뜹니다. 지난 영수증은 내역 탭의 🧾 버튼으로 다시 뽑을 수 있습니다.','With the receipt printer connected over USB, receipts print straight away with no print window; otherwise a print window opens. Reprint any sale with 🧾 in History.'],
 usbPrinter:['영수증 프린터 (USB 직접)','Receipt printer (direct USB)'],usbOn:['연결됨','Connected'],usbOff:['연결 안 됨','Not connected'],usbConnect:['프린터 연결','Connect printer'],usbReady:['영수증 프린터가 연결되었습니다','Receipt printer connected'],usbFail:['영수증 프린터로 보내지 못했습니다','Could not reach the receipt printer'],usbNoEp:['이 장치에는 인쇄용 출력 단자가 없습니다','This device has no print output'],usbNoApi:['이 브라우저는 USB 직접 연결을 지원하지 않습니다 (Chrome이나 Edge를 쓰세요)','This browser cannot use USB directly (use Chrome or Edge)'],usbDriverHint:['Windows가 프린터를 아직 잡고 있으면 연결되지 않습니다. 장치 관리자에서 이 프린터의 드라이버를 "WinUsb 장치"로 바꾼 뒤 USB를 뺐다 꽂고 다시 연결하세요.','If Windows still holds the printer, it cannot connect. In Device Manager change this printer\'s driver to "WinUsb Device", replug the USB cable and connect again.'],noStore:['이 창에서는 앱이 저장할 수 없습니다 — 카드도 물품도 등록되지 않습니다','This window cannot store anything — no cards or products are registered here'],noStoreHow:['school-canteen 폴더의 canteen.html을 Chrome이나 Edge에서 직접 여세요 (파일을 더블클릭하거나 브라우저 창으로 끌어다 놓기). 앞으로 매번 같은 브라우저로 여세요.','Open canteen.html from the school-canteen folder directly in Chrome or Edge (double-click it, or drag it into a browser window), and always use that same browser.'],cardsBuiltin:['장의 카드(No. 01–60)가 등록되었습니다. [사람·잔액]에서 이름을 넣으세요.','printed cards (No. 01–60) registered. Add names in People.'],cardsSkipped:['이미 있음','already in the app'],cardsBad:['잘못된 줄','invalid'],
-added:['명 추가됨','added'],recent:['최근 거래','Recent transactions'],credit:['외상','credit'],
+added:['명 추가됨','added'],dupCards:['같은 카드가 두 사람에게 등록되어 있습니다 — 한 명을 [중지]하거나 삭제하세요','One card is registered to two people — disable or delete one of them'],recent:['최근 거래','Recent transactions'],credit:['외상','credit'],
 };
 const t=k=>{const v=T[k];return v?v[S.settings.lang==='en'?1:0]:k};
 /* ───────── helpers ───────── */
@@ -220,16 +239,25 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 function toast(msg,kind){const el=$('#toast');el.textContent=msg;el.className=kind==='err'?'err':'';el.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.display='none',kind==='err'?3500:2000)}
 let actx;function beep(ok){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.connect(g);g.connect(actx.destination);o.frequency.value=ok?880:220;g.gain.value=.08;o.start();o.stop(actx.currentTime+(ok?.12:.4))}catch(e){}}
 /* ───────── state + storage ───────── */
-const S={people:[],products:[],settings:{shop:'BLC CANTEEN',cur:'₱',lang:'en',pinHash:null},tx:[],stockLog:[],bal:new Map(),voided:new Set()};
+const S={people:[],products:[],settings:{shop:'BLC CANTEEN',cur:'₱',lang:'en'},tx:[],stockLog:[],bal:new Map(),voided:new Set(),dupVoid:new Set(),txG:new Map(),stG:new Map(),tombs:{people:{},products:{}}};
 const PP={id:null};
-let db,tab='pos',unlocked=false;
+/* unlockedGrp: the one locked tab group opened with the lock PIN; leaving it locks it again */
+let db,tab='pos',unlockedGrp=null;
+/* every step that reads or replaces the in-memory state after an await runs through this one queue (sync ingest, reload from another tab) */
+let serialQ=Promise.resolve();
+const serial=fn=>(serialQ=serialQ.then(fn).catch(e=>console.error(e)));
+/* cloud mode only on the built site (served over http/https, Firebase config + SDK injected by build-site.js).
+   canteen.html opened from disk has neither: local mode, exactly as before, no sign-in, nothing loaded from Firebase. */
+const CLOUD=/^https?:$/.test(location.protocol)&&!!window.FB_CONFIG&&!!window.firebase&&typeof window.firebase.initializeApp==='function';
 const P={person:null,manual:false,cart:[],done:null};
 const H={view:'tx',from:ymd(new Date()),to:ymd(new Date()),pid:'',type:''};
 let peopleQ='';
-function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open('school-canteen',2);
+/* v3: unique "gid" index on tx and stock — a global id that is the same on every device, so a synced row can never be stored twice */
+function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open('school-canteen',3);
   r.onupgradeneeded=()=>{const d=r.result,has=n=>d.objectStoreNames.contains(n);
     if(!has('kv'))d.createObjectStore('kv');if(!has('tx'))d.createObjectStore('tx',{keyPath:'id',autoIncrement:true});
-    if(!has('stock'))d.createObjectStore('stock',{keyPath:'id',autoIncrement:true})};
+    if(!has('stock'))d.createObjectStore('stock',{keyPath:'id',autoIncrement:true});
+    for(const n of ['tx','stock']){const os=r.transaction.objectStore(n);if(!os.indexNames.contains('gid'))os.createIndex('gid','gid',{unique:true})}};
   r.onblocked=()=>{view.innerHTML='<div class="card neg">이 앱이 다른 탭이나 창에 열려 있습니다. 다른 탭을 모두 닫으면 자동으로 이어집니다.<br>This app is open in another tab or window. Close the other tabs and it will continue.</div>'};
   r.onsuccess=()=>{r.result.onversionchange=()=>{r.result.close();location.reload()};res(r.result)};r.onerror=()=>rej(r.error)})}
 const getAll=store=>new Promise((res,rej)=>{const r=db.transaction(store).objectStore(store).getAll();r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
@@ -238,43 +266,115 @@ function idb(stores,mode,fn){return new Promise((res,rej)=>{const tr=db.transact
   try{out=fn(tr)}catch(e){try{tr.abort()}catch(_){}rej(e)}})}
 const kvGet=k=>new Promise((res,rej)=>{const r=db.transaction('kv').objectStore('kv').get(k);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
 const kvSet=(k,v)=>idb(['kv'],'readwrite',tr=>{tr.objectStore('kv').put(v,k)});
+/* item fields shared between devices; anything else on an item (u = updated ms, su = last uploaded u, stock) is local */
+const PF=['name','role','group','code','no','active'],QF=['name','price','barcode','cost','reorder','active','sb'];
+/* shared settings, synced per group; language, backup folder, printer, lockout counter stay on each device */
+const SG={shop:['shop','cur','reorder'],lock:['lockHash','lockSalt'],rc:['rcAuto','rcWidth']};
+const sig=(o,f)=>JSON.stringify(f.map(k=>o[k]===undefined?null:o[k]));
+/* the last saved/received version of each item: a save stamps a new "u" only on items that really changed, and an item gone from the list leaves a tombstone */
+const SNAP={people:new Map(),products:new Map(),settings:{}};
+function snapAll(){for(const k of ['people','products']){const f=k==='people'?PF:QF;SNAP[k]=new Map(S[k].map(p=>[p.id,sig(p,f)]))}for(const g in SG)SNAP.settings[g]=sig(S.settings,SG[g])}
+function stampItems(kind){const f=kind==='people'?PF:QF,m=SNAP[kind],now=Date.now(),seen=new Set();
+  S[kind].forEach(p=>{seen.add(p.id);const s=sig(p,f);if(m.get(p.id)!==s){p.u=Math.max(now,(p.u||0)+1);m.set(p.id,s)}});
+  for(const id of [...m.keys()])if(!seen.has(id)){m.delete(id);S.tombs[kind][id]={u:now}}}
+function stampSettings(){const st=S.settings,now=Date.now();st.gu=st.gu||{};
+  for(const g in SG){const s=sig(st,SG[g]);if(SNAP.settings[g]!==s){st.gu[g]=Math.max(now,(st.gu[g]||0)+1);SNAP.settings[g]=s}}}
+/* a 2×53-bit string hash: an old row (made before sync) gets a gid from its content, so the same old row has the same gid on every device and in every backup */
+const cyrb=(s,seed)=>{let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
+  h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (4294967296*(2097151&h2)+(h1>>>0)).toString(36)};
+const legacyGid=(k,s)=>'L'+k+cyrb(s,1)+cyrb(s,7);
 async function loadAll(){
   S.people=await kvGet('people')||[];S.products=await kvGet('products')||[];
-  S.settings=Object.assign({shop:'BLC CANTEEN',cur:'₱',lang:'en',pinHash:null},await kvGet('settings')||{});
+  S.settings=Object.assign({shop:'BLC CANTEEN',cur:'₱',lang:'en'},await kvGet('settings')||{});
+  S.tombs=Object.assign({people:{},products:{}},await kvGet('tombs')||{});
+  let setCh=false,pch=false,qch=false;
   if(S.settings.shop==='School '+'Canteen')S.settings.shop='BLC CANTEEN';
   /* 12-10: English became the default; switch an existing copy once, after that the 🌐 button decides */
-  if(S.settings.langV!==2){S.settings.lang='en';S.settings.langV=2;await kvSet('settings',S.settings)}
+  if(S.settings.langV!==2){S.settings.lang='en';S.settings.langV=2;setCh=true}
+  /* 12-22: the old admin PIN (one unlock for every tab) becomes the lock PIN. Its hash was SHA-256("canteen:"+PIN) = salt "canteen", so the same PIN keeps working */
+  if('pinHash' in S.settings){if(S.settings.pinHash&&!S.settings.lockHash){S.settings.lockHash=S.settings.pinHash;S.settings.lockSalt='canteen'}delete S.settings.pinHash;setCh=true}
+  /* settings from before sync count as the oldest version (u=1): a cloud copy wins over them */
+  if(!S.settings.gu){S.settings.gu={shop:1,lock:1,rc:1};setCh=true}
+  if(!S.settings.gsu){S.settings.gsu={};setCh=true}
+  if(setCh)await kvSet('settings',S.settings);
   document.documentElement.lang=S.settings.lang;
-  {let ch=false;S.products.forEach(p=>{if(!p.barcode)return;const n=normCode(p.barcode);if(n!==p.barcode&&!S.products.some(q=>q!==p&&q.barcode===n)){p.barcode=n;ch=true}});
-    if(ch)await kvSet('products',S.products)}
+  S.products.forEach(p=>{if(!p.barcode)return;const n=normCode(p.barcode);if(n!==p.barcode&&!S.products.some(q=>q!==p&&q.barcode===n)){p.barcode=n;qch=true}});
+  S.people.forEach(p=>{if(!p.u){p.u=1;pch=true}});S.products.forEach(p=>{if(!p.u){p.u=1;qch=true}});
   S.tx=await getAll('tx');S.stockLog=await getAll('stock');
-  S.bal=new Map();S.voided=new Set();S.tx.forEach(applyTx);
+  {const fixT=new Set(),fixS=new Set(),seen=new Set();
+    const mk=(k,s)=>{const g0=legacyGid(k,s);let g=g0,n=1;while(seen.has(g))g=g0+'-'+(n++);seen.add(g);return g};
+    S.tx.forEach(x=>{if(x.gid)seen.add(x.gid)});S.stockLog.forEach(l=>{if(l.gid)seen.add(l.gid)});
+    S.tx.forEach(x=>{if(!x.gid){x.gid=mk('t',JSON.stringify([x.ts,x.type,x.pid,x.amount,x.memo||'',(x.items||[]).map(i=>[i.n,i.p,i.q,i.id||''])]));fixT.add(x)}});
+    const byId=new Map(S.tx.map(x=>[x.id,x]));
+    S.tx.forEach(x=>{if(x.type==='void'&&!x.refGid&&x.ref!=null){const tg=byId.get(x.ref);if(tg){x.refGid=tg.gid;fixT.add(x)}}});
+    S.stockLog.forEach(l=>{if(!l.gid){l.gid=mk('s',JSON.stringify([l.ts,l.pid,l.kind,l.qty,l.name||'',l.after??null]));fixS.add(l)}});
+    if(fixT.size||fixS.size)await idb(['tx','stock'],'readwrite',tr=>{fixT.forEach(x=>tr.objectStore('tx').put(x));fixS.forEach(l=>tr.objectStore('stock').put(l))})}
+  S.txG=new Map(S.tx.map(x=>[x.gid,x]));S.stG=new Map(S.stockLog.map(l=>[l.gid,l]));
+  if(rebuild())qch=true;
+  if(pch)await kvSet('people',S.people);
+  if(qch)await kvSet('products',S.products);
+  snapAll();
 }
-function applyTx(x){S.bal.set(x.pid,(S.bal.get(x.pid)||0)+x.amount);if(x.type==='void')S.voided.add(x.ref)}
+/* the sale a void reverses: by global id (synced rows), else by local id (very old rows whose target is gone) */
+function voidTarget(x){return x.refGid?S.txG.get(x.refGid)||null:(x.ref!=null?S.tx.find(y=>y.id===x.ref)||null:null)}
+/* balances, voids and stock, recomputed from all rows. A sale voided on two devices at once has two voids:
+   only the earliest (time, then gid) counts — the same one on every device — the other changes nothing */
+function rebuild(){S.bal=new Map();S.voided=new Set();S.dupVoid=new Set();
+  const seen=new Set();S.tx.filter(x=>x.type==='void').sort((a,b)=>a.ts-b.ts||String(a.gid).localeCompare(String(b.gid))).forEach(v=>{const k=v.refGid||'#'+v.ref;if(seen.has(k))S.dupVoid.add(v);else seen.add(k)});
+  S.tx.forEach(applyTx);return recomputeStock()}
+function applyTx(x){if(S.dupVoid.has(x))return;
+  if(x.type==='void'){const tg=voidTarget(x);if(tg){if(S.voided.has(tg.id)){S.dupVoid.add(x);return}S.voided.add(tg.id)}else if(x.ref!=null)S.voided.add(x.ref)}
+  S.bal.set(x.pid,(S.bal.get(x.pid)||0)+x.amount)}
+const isDead=x=>S.voided.has(x.id)||S.dupVoid.has(x);
+const effAmt=x=>S.dupVoid.has(x)?0:x.amount;
+/* stock is never stored as a synced number: it is the product's base "sb" plus every stock-log change, minus every sale, plus every void of a sale.
+   Two devices that sold the same product offline therefore end with the same count once they have the same rows. sb=null: stock not tracked.
+   A product without sb (data from before sync) gets the base that reproduces its current stock. Returns true when it set such a base. */
+function recomputeStock(){const D=new Map(),add=(id,q)=>{if(id&&q)D.set(id,(D.get(id)||0)+q)};
+  S.stockLog.forEach(l=>add(l.pid,+l.qty||0));
+  S.tx.forEach(x=>{if(x.type==='sale')(x.items||[]).forEach(i=>add(i.id,-i.q));
+    else if(x.type==='void'&&!S.dupVoid.has(x)){const tg=voidTarget(x);if(tg&&tg.type==='sale')(tg.items||[]).forEach(i=>add(i.id,i.q))}});
+  let mig=false;
+  S.products.forEach(p=>{const d=D.get(p.id)||0;if(p.sb===undefined){p.sb=p.stock==null?null:p.stock-d;mig=true}p.stock=p.sb==null?null:p.sb+d});
+  return mig}
 const balOf=id=>S.bal.get(id)||0;
 const personById=id=>S.people.find(p=>p.id===id);
-/* withProducts: the stock change is saved in the same database transaction as the sale */
-async function addTx(x,withProducts){
-  await idb(withProducts?['tx','kv']:['tx'],'readwrite',tr=>{const r=tr.objectStore('tx').add(x);r.onsuccess=()=>{x.id=r.result};
-    if(withProducts)tr.objectStore('kv').put(S.products,'products')});
-  S.tx.push(x);applyTx(x);afterWrite();
+/* every row gets a global id (gid) and sy=0 "not uploaded yet"; stock follows from the row (no product write needed) */
+async function addTx(x){
+  if(!x.gid)x.gid=uid();x.sy=0;
+  await idb(['tx'],'readwrite',tr=>{const r=tr.objectStore('tx').add(x);r.onsuccess=()=>{x.id=r.result}});
+  S.tx.push(x);S.txG.set(x.gid,x);applyTx(x);if(x.type==='sale'||x.type==='void')recomputeStock();afterWrite();
 }
-function stockMove(items,sign){let ch=false;(items||[]).forEach(i=>{if(!i.id)return;const p=S.products.find(x=>x.id===i.id);if(p&&p.stock!=null){p.stock+=sign*i.q;ch=true}});return ch}
 const isKnownCode=c=>S.people.some(p=>p.code===c)||S.products.some(p=>p.barcode===c);
-const savePeople=()=>kvSet('people',S.people).then(afterWrite);
-/* stock log rows are written in the same database transaction as the product list they describe */
+async function savePeople(){stampItems('people');
+  await idb(['kv'],'readwrite',tr=>{const kv=tr.objectStore('kv');kv.put(S.people,'people');kv.put(S.tombs,'tombs')});afterWrite()}
+/* stock log rows are written in the same database transaction as the product list they describe.
+   The callers set p.stock to the new number and log the change; the base sb is only (re)set when tracking starts or stops. */
 async function saveProducts(logs){logs=logs||[];
-  await idb(['kv','stock'],'readwrite',tr=>{tr.objectStore('kv').put(S.products,'products');logs.forEach(l=>{const r=tr.objectStore('stock').add(l);r.onsuccess=()=>{l.id=r.result}})});
-  logs.forEach(l=>S.stockLog.push(l));afterWrite();
+  const want=new Map(S.products.map(p=>[p.id,p.stock]));
+  logs.forEach(l=>{if(!l.gid)l.gid=uid();l.sy=0;S.stockLog.push(l);S.stG.set(l.gid,l)});
+  S.products.forEach(p=>{if(p.stock==null)p.sb=null;else if(p.sb==null)p.sb=undefined});
+  recomputeStock();
+  S.products.forEach(p=>{const w=want.get(p.id);if(w!=null&&p.stock!==w){console.warn('stock re-based',p.name,p.stock,'->',w);p.sb+=w-p.stock;p.stock=w}});
+  stampItems('products');
+  try{await idb(['kv','stock'],'readwrite',tr=>{const kv=tr.objectStore('kv');kv.put(S.products,'products');kv.put(S.tombs,'tombs');logs.forEach(l=>{const r=tr.objectStore('stock').add(l);r.onsuccess=()=>{l.id=r.result}})})}
+  catch(e){S.stockLog=S.stockLog.filter(l=>!logs.includes(l));logs.forEach(l=>S.stG.delete(l.gid));throw e}
+  afterWrite();
 }
 const slog=(p,kind,qty,ts,extra)=>{const l={ts:ts||Date.now(),pid:p.id,name:p.name,barcode:p.barcode||'',price:p.price,kind,qty,after:p.stock};if(p.cost!=null)l.cost=p.cost;return Object.assign(l,extra||{})};
 /* low stock: the product's own level, else the default from Settings, else no alert */
 const reorderOf=p=>p.reorder!=null?p.reorder:(S.settings.reorder!=null?S.settings.reorder:null);
 const isLow=p=>p.active&&p.stock!=null&&reorderOf(p)!=null&&p.stock<=reorderOf(p);
-const saveSettings=()=>kvSet('settings',S.settings).then(afterWrite);
+async function saveSettings(){stampSettings();await kvSet('settings',S.settings);afterWrite()}
 const bc=('BroadcastChannel' in window)?new BroadcastChannel('school-canteen'):null;
-if(bc)bc.onmessage=async()=>{await loadAll();if(P.person)P.person=personById(P.person.id)||null;render()};
-function afterWrite(){dirty=true;scheduleBackup();if(bc)bc.postMessage('changed')}
+if(bc)bc.onmessage=()=>serial(async()=>{await loadAll();refreshView()});
+function afterWrite(){dirty=true;scheduleBackup();if(bc)bc.postMessage('changed');if(CLOUD)schedulePush()}
+/* data changed underneath (another tab, another device): redraw, but never under someone's typing */
+function refreshView(){
+  if(P.person)P.person=personById(P.person.id)||null;
+  const a=document.activeElement;
+  if((a&&a!==document.body&&view.contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))||(tab==='settings'&&ST.on)){renderHead();return}
+  render()}
 /* ───────── backup ───────── */
 let dirH=null,dirOK=false,lastBackup=null,backupErr=null,bkTimer=null,dirty=false;
 const backupObj=()=>({app:'school-canteen',v:1,exported:new Date().toISOString(),settings:S.settings,people:S.people,products:S.products,tx:S.tx,stock:S.stockLog});
@@ -302,13 +402,27 @@ function renderHead(){
   const tabs=['pos','people','products','history','settings'];
   let chip;
   if(backupErr)chip=`<button class="chip err" data-act="bkChip">${t('bkFail')}</button>`;
-  else if(!dirH)chip=`<button class="chip warn" data-act="bkChip">${t('bkOff')}</button>`;
+  else if(!dirH)chip=CLOUD?'':`<button class="chip warn" data-act="bkChip">${t('bkOff')}</button>`;
   else if(!dirOK)chip=`<button class="chip err" data-act="bkChip">${t('bkReconnect')}</button>`;
   else chip=`<button class="chip ok" data-act="bkChip">${t('bkAt')} ${lastBackup?hm(lastBackup):'—'} ✓</button>`;
-  $('#head').innerHTML=`<h1>${esc(S.settings.shop)}</h1><nav>${tabs.map(x=>`<button class="${tab===x||(x==='people'&&tab==='person')?'on':''}" data-act="tab" data-tab="${x}">${t(x)}${x==='products'&&S.products.some(isLow)?`<span class="badge">${S.products.filter(isLow).length}</span>`:''}</button>`).join('')}</nav><span class="sp"></span><button class="small" data-act="lang">🌐 ${S.settings.lang==='en'?'한국어':'English'}</button>${chip}${S.settings.pinHash&&unlocked?`<button class="small" data-act="lock">🔒 ${t('lock')}</button>`:''}`;
+  if(CLOUD)chip=syncChip()+chip;
+  if(CLOUD&&!CL.user){$('#head').innerHTML=`<h1>${esc(S.settings.shop)}</h1><span class="sp"></span><button class="small" data-act="lang">🌐 ${S.settings.lang==='en'?'한국어':'English'}</button>${CL.authKnown?chip:''}`;document.title=S.settings.shop;return}
+  $('#head').innerHTML=`<h1>${esc(S.settings.shop)}</h1><nav>${tabs.map(x=>`<button class="${tab===x||(x==='people'&&tab==='person')?'on':''}" data-act="tab" data-tab="${x}">${isLocked(x)?'🔒 ':''}${t(x)}${x==='products'&&S.products.some(isLow)?`<span class="badge">${S.products.filter(isLow).length}</span>`:''}</button>`).join('')}</nav><span class="sp"></span><button class="small" data-act="lang">🌐 ${S.settings.lang==='en'?'한국어':'English'}</button>${chip}${lockOn()&&unlockedGrp?`<button class="small" data-act="lock">🔒 ${t('lock')}</button>`:''}`;
   document.title=S.settings.shop;
 }
-function render(){renderHead();({pos:renderPOS,people:renderPeople,person:renderPerson,products:renderProducts,history:renderHistory,settings:renderSettings})[tab]()}
+/* ───────── tab locks ─────────
+   A UI lock for staff, NOT a security boundary: the hash and salt sit in the synced settings, anyone holding the device and devtools can read data.
+   People, Products, History and Settings are each locked on their own; Sell never is. Opening one asks for the lock PIN, leaving it locks it again. */
+const LOCKED=['people','products','history','settings'];
+const grp=x=>x==='person'?'people':x;
+const lockOn=()=>!!S.settings.lockHash;
+const isLocked=x=>lockOn()&&LOCKED.includes(grp(x))&&unlockedGrp!==grp(x);
+function render(){
+  if(CLOUD&&!CL.authKnown){renderHead();view.innerHTML='<p class="mute">Loading…</p>';return}
+  if(CLOUD&&!CL.user){renderHead();renderSignIn();return}
+  if(unlockedGrp&&grp(tab)!==unlockedGrp)unlockedGrp=null;
+  if(isLocked(tab)){tab='pos';ST.on=false}
+  renderHead();({pos:renderPOS,people:renderPeople,person:renderPerson,products:renderProducts,history:renderHistory,settings:renderSettings})[tab]()}
 const view=$('#view');
 /* ───────── POS ───────── */
 const cartTotal=()=>P.cart.reduce((a,c)=>a+c.price*c.qty,0);
@@ -344,8 +458,7 @@ async function pay(){
   paying=true;let paid=null;
   try{const x={ts:Date.now(),type:'sale',pid:per.id,amount:-total,items:P.cart.map(c=>{const i={n:c.name,p:c.price,q:c.qty};const pr=S.products.find(p=>p.id===c.id);if(pr){i.id=c.id;if(pr.cost!=null)i.c=pr.cost}return i})};
     if(P.manual)x.manual=true;
-    const moved=stockMove(x.items,-1);
-    try{await addTx(x,moved)}catch(e){await loadAll();throw e}
+    try{await addTx(x)}catch(e){await loadAll();throw e}
     P.done={name:per.name,total,bal:balOf(per.id),txId:x.id};P.person=null;P.cart=[];P.manual=false;beep(true);
     clearTimeout(doneTimer);doneTimer=setTimeout(()=>{P.done=null;if(tab==='pos'&&!modalOpen()&&document.activeElement.id!=='psearch')render()},8000);
     paid=x;
@@ -369,6 +482,8 @@ function onScan(code){
   if(!db){beep(false);toast(t('noStore'),'err');return}
   const a=document.activeElement;
   if(a&&'value' in a&&typeof a.value==='string'&&a.value.endsWith(code)){a.value=a.value.slice(0,-code.length);a.dispatchEvent(new Event('input',{bubbles:true}))}
+  /* signed out (cloud): a scan does nothing; with the lock-PIN dialog open it falls through to "modal open" below and does nothing either */
+  if(CLOUD&&!CL.user){beep(false);return}
   code=normCode(code);if(!modalOpen())code=fixCode(code);
   if(modalOpen()){
     if($('#recv')){recvScan(code);return}
@@ -469,7 +584,8 @@ function peopleRows(){
 }
 function renderPeople(){
   let held=0,owed=0;S.people.forEach(p=>{const b=balOf(p.id);if(b>0)held+=b;else owed-=b});
-  view.innerHTML=`<div class="stats"><div class="stat"><b>${S.people.filter(p=>p.active).length}</b><span>${t('count')}</span></div><div class="stat"><b>${fmt(held)}</b><span>${t('totalBal')}</span></div><div class="stat"><b class="${owed?'neg':''}">${fmt(owed)}</b><span>${t('totalCredit')}</span></div></div>
+  const byCode=new Map();S.people.forEach(p=>{if(p.active&&p.code)byCode.set(p.code,(byCode.get(p.code)||[]).concat(p))});const dups=[...byCode.values()].filter(l=>l.length>1);
+  view.innerHTML=(dups.length?`<div class="credit" style="margin-bottom:14px">⚠ ${t('dupCards')}: ${dups.map(l=>`${cardLabel(l[0])} (${l.map(p=>esc(p.name)).join(' / ')})`).join(', ')}</div>`:'')+`<div class="stats"><div class="stat"><b>${S.people.filter(p=>p.active).length}</b><span>${t('count')}</span></div><div class="stat"><b>${fmt(held)}</b><span>${t('totalBal')}</span></div><div class="stat"><b class="${owed?'neg':''}">${fmt(owed)}</b><span>${t('totalCredit')}</span></div></div>
   <div class="card"><div class="row" style="margin-bottom:12px"><input id="pq" placeholder="${t('search')}" value="${esc(peopleQ)}" style="max-width:240px"><span class="sp"></span>
     <button class="primary" data-act="personDlg">+ ${t('add')}</button><button data-act="bulkDlg">${t('bulkAdd')}</button><button data-act="printDlg">🖨 ${t('printCards')}</button><button data-act="cardsPick">📥 ${t('cardsImport')}</button><input type="file" id="p_cards" style="display:none"></div>
   <div class="tablewrap"><table><thead><tr><th>${t('name')}</th><th>${t('role')}</th><th>${t('group')}</th><th>${t('card')}</th><th class="num">${t('balance')}</th><th></th></tr></thead><tbody id="ptb">${peopleRows()}</tbody></table></div></div>`;
@@ -518,14 +634,14 @@ function topupDlg(id){
 }
 function txLabel(x){
   if(x.type==='sale')return (x.items||[]).map(i=>`${esc(i.n)}${i.q>1?' ×'+i.q:''}`).join(', ')+(x.manual?` <span class="mute">(${t('byName')})</span>`:'');
-  if(x.type==='void')return `${t('voidT')} #${x.ref}`+(x.memo?' · '+esc(x.memo):'');
+  if(x.type==='void'){const tg=voidTarget(x);return `${t('voidT')} #${tg?tg.id:'?'}`+(x.memo?' · '+esc(x.memo):'')}
   return esc(x.memo||'');
 }
 const typeName=x=>({sale:t('sale'),topup:t('topup'),adjust:t('adjust'),void:t('voidT')})[x.type];
 function personTx(id){
-  const p=personById(id),list=S.tx.filter(x=>x.pid===id).slice(-30).reverse();
+  const p=personById(id),list=S.tx.filter(x=>x.pid===id).sort((a,b)=>a.ts-b.ts||a.id-b.id).slice(-30).reverse();
   openModal(`<h2>${esc(p.name)} — ${t('recent')}</h2><div>${t('balance')}: <b>${money(balOf(id))}</b></div>
-   <div class="tablewrap" style="max-height:55vh"><table><tbody>${list.map(x=>`<tr class="${S.voided.has(x.id)?'void':''}"><td class="mute">${dt(x.ts)}</td><td>${typeName(x)}</td><td>${txLabel(x)}</td><td class="num">${money(x.amount)}</td></tr>`).join('')||`<tr><td class="mute">${t('noTx')}</td></tr>`}</tbody></table></div>
+   <div class="tablewrap" style="max-height:55vh"><table><tbody>${list.map(x=>`<tr class="${isDead(x)?'void':''}"><td class="mute">${dt(x.ts)}</td><td>${typeName(x)}</td><td>${txLabel(x)}</td><td class="num">${money(x.amount)}</td></tr>`).join('')||`<tr><td class="mute">${t('noTx')}</td></tr>`}</tbody></table></div>
    <div class="btns"><button data-act="closeModal" autofocus>${t('close')}</button></div>`,true);
 }
 /* cards */
@@ -540,7 +656,7 @@ function printCards(list){
 }
 /* receipts: one sale, sized for a 58/80 mm receipt printer (or any printer; it just prints a narrow column) */
 const rcWidth=()=>S.settings.rcWidth===80?80:58;
-function balAfterTx(x){let b=0;S.tx.forEach(y=>{if(y.pid===x.pid&&(y.ts<x.ts||(y.ts===x.ts&&y.id<=x.id)))b+=y.amount});return b}
+function balAfterTx(x){let b=0;S.tx.forEach(y=>{if(y.pid===x.pid&&(y.ts<x.ts||(y.ts===x.ts&&y.id<=x.id)))b+=effAmt(y)});return b}
 function receiptHtml(x){
   const t=k=>{const v=T[k];return v?v[1]:k}; /* receipts are always in English */
   const p=personById(x.pid),after=balAfterTx(x),before=after-x.amount,total=-x.amount,dead=S.voided.has(x.id);
@@ -741,7 +857,8 @@ function productDlg(id,barcode){
 const histRange=()=>[new Date(H.from+'T00:00:00').getTime(),new Date(H.to+'T23:59:59.999').getTime()];
 function histList(anyType){
   const [a,b]=histRange();
-  return S.tx.filter(x=>x.ts>=a&&x.ts<=b&&(!H.pid||x.pid===H.pid)&&(anyType||!H.type||x.type===H.type));
+  /* by time: rows synced from another device arrive later but sort into their place */
+  return S.tx.filter(x=>x.ts>=a&&x.ts<=b&&(!H.pid||x.pid===H.pid)&&(anyType||!H.type||x.type===H.type)).sort((p,q)=>p.ts-q.ts||p.id-q.id);
 }
 function histFilter(){
   return `<div class="row" style="margin-bottom:12px">${[['tx','viewTx'],['daily','viewDaily'],['stock','viewStock']].map(([k,l])=>`<button class="${H.view===k?'primary':''}" data-act="hview" data-v="${k}">${t(l)}</button>`).join('')}</div>
@@ -766,7 +883,7 @@ function histDailyBody(){
   </tbody></table></div>${pf.miss?`<p class="mute" style="font-size:13px;margin:10px 0 0">${t('profitNote')} ${fmt(pf.miss)}</p>`:''}</div>`;
 }
 const stockKind=k=>t({in:'stockIn',new:'stockNew',adjust:'stockAdj',count:'stockCount',waste:'stockWaste'}[k]||'stockIn');
-function stockList(){const [a,b]=histRange();return S.stockLog.filter(x=>x.ts>=a&&x.ts<=b)}
+function stockList(){const [a,b]=histRange();return S.stockLog.filter(x=>x.ts>=a&&x.ts<=b).sort((p,q)=>p.ts-q.ts||p.id-q.id)}
 function histStockBody(){
   const list=stockList();let units=0,wq=0,wc=0,cd=0;
   list.forEach(x=>{if(x.kind==='in'||x.kind==='new')units+=x.qty;else if(x.kind==='waste'){wq-=x.qty;wc-=x.qty*(x.cost||0)}else if(x.kind==='count')cd+=x.qty});
@@ -786,14 +903,14 @@ function histTxBody(){
   return `<div class="stats"><div class="stat"><b>${fmt(sales)}</b><span>${t('sales')}</span></div><div class="stat"><b>${money(pf.pr)}</b><span>${t('profit')}</span></div><div class="stat"><b>${n}</b><span>${t('txCount')}</span></div><div class="stat"><b>${fmt(tops)}</b><span>${t('topups')}</span></div><div class="stat"><b>${fmt(adj)}</b><span>${t('adjusts')}</span></div></div>
   ${prodRows.length?`<div class="card" style="margin-bottom:14px"><h2>${t('byProduct')}</h2><table><thead><tr><th>${t('product')}</th><th class="num">${t('qty')}</th><th class="num">${t('amount')}</th><th class="num">${t('profit')}</th></tr></thead><tbody>${prodRows.map(([k,v])=>`<tr><td>${esc(k)}</td><td class="num">${v.q}</td><td class="num">${fmt(v.a)}</td><td class="num">${v.pr!=null?money(v.pr):'<span class="mute">—</span>'}</td></tr>`).join('')}</tbody></table>${pf.miss?`<p class="mute" style="font-size:13px;margin:10px 0 0">${t('profitNote')} ${fmt(pf.miss)}</p>`:''}</div>`:''}
   <div class="card"><div class="tablewrap"><table><thead><tr><th>#</th><th>${t('time')}</th><th>${t('who')}</th><th>${t('kind')}</th><th>${t('what')}</th><th class="num">${t('amount')}</th><th></th></tr></thead><tbody>
-  ${list.slice().reverse().map(x=>{const p=personById(x.pid),dead=S.voided.has(x.id);return `<tr class="${dead?'void':''}"><td class="mute">${x.id}</td><td class="mute">${dt(x.ts)}</td><td>${esc(p?p.name:'?')}</td><td>${typeName(x)}</td><td>${txLabel(x)}</td><td class="num">${money(x.amount)}</td><td class="num" style="white-space:nowrap">${x.type==='sale'?`<button class="small" data-act="receipt" data-id="${x.id}" title="${t('receipt')}">🧾</button> `:''}${dead?`<span class="mute">${t('voided')}</span>`:x.type==='void'?'':`<button class="small danger" data-act="voidTx" data-id="${x.id}">${t('voidT')}</button>`}</td></tr>`}).join('')||`<tr><td colspan="7" class="mute">${t('noTx')}</td></tr>`}
+  ${list.slice().reverse().map(x=>{const p=personById(x.pid),dead=isDead(x);return `<tr class="${dead?'void':''}"><td class="mute">${x.id}</td><td class="mute">${dt(x.ts)}</td><td>${esc(p?p.name:'?')}</td><td>${typeName(x)}</td><td>${txLabel(x)}</td><td class="num">${money(x.amount)}</td><td class="num" style="white-space:nowrap">${x.type==='sale'?`<button class="small" data-act="receipt" data-id="${x.id}" title="${t('receipt')}">🧾</button> `:''}${dead?`<span class="mute">${t('voided')}</span>`:x.type==='void'?'':`<button class="small danger" data-act="voidTx" data-id="${x.id}">${t('voidT')}</button>`}</td></tr>`}).join('')||`<tr><td colspan="7" class="mute">${t('noTx')}</td></tr>`}
   </tbody></table></div></div>`;
 }
 function csvOut(name,rows){const q=v=>`"${String(v??'').replace(/"/g,'""')}"`;download(name,'﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n'),'text/csv')}
 function txCsv(name,list){
   const rows=[['id','date','time','name','type','group','kind','details','amount','voided']];
   list.forEach(x=>{const p=personById(x.pid)||{};const d=new Date(x.ts);
-    rows.push([x.id,ymd(d),hm(x.ts),p.name||'',p.role||'',p.group||'',x.type,x.type==='sale'?(x.items||[]).map(i=>`${i.n} x${i.q}`).join('; '):x.type==='void'?`void #${x.ref}`:(x.memo||''),(x.amount/100).toFixed(2),S.voided.has(x.id)?'yes':''])});
+    rows.push([x.id,ymd(d),hm(x.ts),p.name||'',p.role||'',p.group||'',x.type,x.type==='sale'?(x.items||[]).map(i=>`${i.n} x${i.q}`).join('; '):x.type==='void'?`void #${(voidTarget(x)||{}).id??'?'}`:(x.memo||''),(x.amount/100).toFixed(2),isDead(x)?'yes':''])});
   csvOut(name,rows);
 }
 function exportCsv(){
@@ -806,20 +923,20 @@ function exportCsv(){
 function renderPerson(){
   const p=personById(PP.id);if(!p){tab='people';renderHead();renderPeople();return}
   const list=S.tx.filter(x=>x.pid===p.id).sort((a,b)=>a.ts-b.ts||a.id-b.id);let spent=0,tops=0,n=0,run=0;const after=new Map(),days=[];
-  list.forEach(x=>{run+=x.amount;after.set(x.id,run);if(x.type==='void'||S.voided.has(x.id))return;if(x.type==='sale'){spent-=x.amount;n++}else if(x.type==='topup')tops+=x.amount});
+  list.forEach(x=>{run+=effAmt(x);after.set(x.id,run);if(x.type==='void'||S.voided.has(x.id))return;if(x.type==='sale'){spent-=x.amount;n++}else if(x.type==='topup')tops+=x.amount});
   list.slice().reverse().forEach(x=>{const k=ymd(new Date(x.ts));let d=days[days.length-1];if(!d||d.k!==k){d={k,rows:[],spent:0};days.push(d)}d.rows.push(x);if(x.type==='sale'&&!S.voided.has(x.id))d.spent-=x.amount});
   const bal=balOf(p.id);
   view.innerHTML=`<div class="row" style="margin-bottom:12px"><button data-act="tab" data-tab="people">${t('back')}</button><h2 style="margin:0 8px;font-size:22px">${esc(p.name)}</h2><span class="mute">${t(p.role)}${p.group?' · '+esc(p.group):''} · ${cardLabel(p)}${p.active?'':' · '+t('disabled')}</span><span class="sp"></span>
     <button class="primary" data-act="topupDlg" data-id="${p.id}">${t('topup')}</button><button data-act="personDlg" data-id="${p.id}">${t('edit')}</button><button data-act="personCsv" data-id="${p.id}">${t('csv')}</button></div>
   <div class="stats"><div class="stat"><b class="${bal<0?'neg':''}">${fmt(bal)}</b><span>${t('balance')}</span></div><div class="stat"><b>${fmt(spent)}</b><span>${t('spent')}</span></div><div class="stat"><b>${fmt(tops)}</b><span>${t('toppedUp')}</span></div><div class="stat"><b>${n}</b><span>${t('purchases')}</span></div></div>
   <div class="card"><div class="tablewrap"><table><thead><tr><th>${t('time')}</th><th>${t('kind')}</th><th>${t('what')}</th><th class="num">${t('amount')}</th><th class="num">${t('balance')}</th></tr></thead><tbody>
-  ${days.map(d=>`<tr><th colspan="5">${d.k}${d.spent?` · ${t('sales')} ${fmt(d.spent)}`:''}</th></tr>`+d.rows.map(x=>`<tr class="${S.voided.has(x.id)?'void':''}"><td class="mute">${hm(x.ts)}</td><td>${typeName(x)}</td><td>${txLabel(x)}</td><td class="num">${money(x.amount)}</td><td class="num">${money(after.get(x.id))}</td></tr>`).join('')).join('')||`<tr><td colspan="5" class="mute">${t('noTx')}</td></tr>`}
+  ${days.map(d=>`<tr><th colspan="5">${d.k}${d.spent?` · ${t('sales')} ${fmt(d.spent)}`:''}</th></tr>`+d.rows.map(x=>`<tr class="${isDead(x)?'void':''}"><td class="mute">${hm(x.ts)}</td><td>${typeName(x)}</td><td>${txLabel(x)}</td><td class="num">${money(x.amount)}</td><td class="num">${money(after.get(x.id))}</td></tr>`).join('')).join('')||`<tr><td colspan="5" class="mute">${t('noTx')}</td></tr>`}
   </tbody></table></div></div>`;
 }
 /* ───────── settings ───────── */
 function renderSettings(){
   const fs='showDirectoryPicker' in window;
-  view.innerHTML=stPanel()+`<div class="card" style="margin-bottom:14px;max-width:640px"><h2>${t('settings')}</h2>
+  view.innerHTML=(lockOn()?'':`<div class="credit" style="margin-bottom:14px;max-width:640px;font-size:16px">🔓 ${t('pinNone')} <button class="primary" style="margin-left:8px" data-act="pinDlg">🔒 ${t('pinSet')}</button></div>`)+(CLOUD?cloudCard():'')+stPanel()+`<div class="card" style="margin-bottom:14px;max-width:640px"><h2>${t('settings')}</h2>
    <div class="row" style="align-items:flex-end"><label style="flex:2">${t('shopName')}<input id="s_shop" value="${esc(S.settings.shop)}"></label><label style="flex:1">${t('currency')}<input id="s_cur" value="${esc(S.settings.cur)}"></label>
    <label style="flex:1">${t('language')}<select id="s_lang"><option value="ko" ${S.settings.lang==='ko'?'selected':''}>한국어</option><option value="en" ${S.settings.lang==='en'?'selected':''}>English</option></select></label><button class="primary" data-act="saveSettings">${t('save')}</button></div>
    <div class="row" style="align-items:flex-end;margin-top:12px"><label style="max-width:200px">${t('reorderDefault')}<input id="s_reorder" inputmode="numeric" value="${S.settings.reorder!=null?S.settings.reorder:''}"></label><span class="mute" style="flex:1;font-size:13px">${t('reorderDefaultHelp')}</span></div></div>
@@ -831,31 +948,63 @@ function renderSettings(){
    ${navigator.usb?`<button class="${usbDev?'':'primary'}" data-act="usbConnect">🔌 ${t('usbConnect')}</button>`:`<span class="mute">${t('usbNoApi')}</span>`}</div>
    ${usbErr&&!usbDev?`<p class="neg" style="font-size:13px;margin:8px 0 0">${esc(usbErr)}<br>${t('usbDriverHint')}</p>`:''}
    <p class="mute" style="font-size:13px;margin:10px 0 0">${t('rcHelp')}</p></div>
-  <div class="card" style="margin-bottom:14px;max-width:640px"><h2>${t('pin')} —${S.settings.pinHash?t('pinOn'):t('pinOff')}</h2><p class="mute">${t('pinHelp')}</p>
-   <div class="row"><button data-act="pinDlg">${t('pinSet')}</button>${S.settings.pinHash?`<button class="danger" data-act="pinClear">${t('pinClear')}</button>`:''}</div></div>
+  <div class="card" style="margin-bottom:14px;max-width:640px"><h2>🔒 ${t('pin')} — ${lockOn()?t('pinOn'):t('pinOff')}</h2><p class="mute">${t('pinHelp')}</p>
+   <div class="row"><button class="${lockOn()?'':'primary'}" data-act="pinDlg">${lockOn()?t('pinChange'):t('pinSet')}</button>${lockOn()?`<button class="danger" data-act="pinClear">${t('pinClear')}</button>`:''}</div></div>
   <div class="card" style="max-width:640px"><h2>${t('backup')}</h2><p class="mute">${fs?t('bkHelp'):t('bkUnsupported')}</p>
    <p>${t('bkConnected')}: <b>${dirH?esc(dirH.name):'—'}</b>${dirH&&!dirOK?` <span class="neg">(${t('bkReconnect')})</span>`:''}<br>${t('lastBk')}: <b>${lastBackup?dt(lastBackup):t('never')}</b>${backupErr?`<br><span class="neg">${t('bkFail')}: ${esc(backupErr)}</span>`:''}</p>
    <div class="row">${fs?`<button class="primary" data-act="bkFolder">${t('bkFolder')}</button>`:''}<button data-act="bkNow">${t('bkNow')}</button><button class="danger" data-act="restorePick">${t('restore')}</button><input type="file" id="s_file" style="display:none"></div></div>`;
 }
-async function hashPin(s){if(crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('canteen:'+s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}return 'plain:'+s}
+/* lock PIN: SHA-256(salt+":"+PIN). The old admin PIN became salt "canteen". Without crypto.subtle (plain http on a LAN address) it falls back to "plain:" */
+async function hashPin(salt,s){if(crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+':'+s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}return 'plain:'+salt+':'+s}
+const pinOk=async v=>!!S.settings.lockHash&&(await hashPin(S.settings.lockSalt||'canteen',v))===S.settings.lockHash;
+const newSalt=()=>{const a=new Uint8Array(12);crypto.getRandomValues(a);return [...a].map(x=>x.toString(16).padStart(2,'0')).join('')};
+/* 5 wrong tries → 15 minutes locked, counted per device (localStorage, survives a reload). nowFn is replaceable by tests. */
+let nowFn=()=>Date.now();
+const LOCK_TRIES=5,LOCK_MS=15*60*1000;
+const lockSt=()=>{try{return Object.assign({n:0,until:0},JSON.parse(localStorage.getItem('blc-lock')||'{}'))}catch(e){return {n:0,until:0}}};
+const lockSave=o=>{try{localStorage.setItem('blc-lock',JSON.stringify(o))}catch(e){}};
+const lockLeft=()=>{const l=lockSt();return l.until>nowFn()?l.until-nowFn():0};
+/* a PIN check: returns 'ok' | 'wrong' | 'locked' | 'format'. A typed value that cannot be a PIN (e.g. a 12-digit card scanned into the box) is not counted as a try. */
+async function pinTry(v){
+  if(lockLeft())return 'locked';
+  const legacy=S.settings.lockSalt==='canteen';
+  if(legacy?v.length<4:!/^\d{4,8}$/.test(v))return 'format';
+  if(await pinOk(v)){lockSave({n:0,until:0});return 'ok'}
+  const l=lockSt();l.n=(l.n||0)+1;if(l.n>=LOCK_TRIES){l.n=0;l.until=nowFn()+LOCK_MS}lockSave(l);return l.until>nowFn()?'locked':'wrong'}
+const lockedMsg=()=>`${t('pinLocked')} ${Math.ceil(lockLeft()/60000)} ${t('minN')}`;
+const pinInput=(id,label)=>`<label>${label}<input id="${id}" type="password" inputmode="numeric" autocomplete="off" ${id==='f_pin'?'autofocus':''}></label>`;
 let pinNext=null;
-function pinGate(next){pinNext=next;openModal(`<h2>🔒 ${t('pinEnter')}</h2><input id="f_pin" type="password" autocomplete="off" autofocus><div class="errmsg" id="f_err"></div><div class="btns"><button data-act="closeModal">${t('cancel')}</button><button class="primary" data-act="pinCheck" data-primary>${t('ok')}</button></div>`)}
+function pinGate(next){pinNext=next;const left=lockLeft();
+  openModal(`<h2>🔒 ${t('pinEnter')}</h2><div class="mute">${t(grp(next))}</div>${left?'':pinInput('f_pin','')}<div class="errmsg" id="f_err">${left?lockedMsg():''}</div><div class="btns"><button data-act="closeModal">${t('cancel')}</button>${left?'':`<button class="primary" data-act="pinCheck" data-primary>${t('ok')}</button>`}</div>`)}
+function pinErr(r){if(r==='locked'){err(lockedMsg());const i=$('#f_pin');if(i)i.disabled=true;return}if(r==='format'){err(t('pinFmt'));return}const l=lockSt();err(`${t('pinWrong')} (${l.n}/${LOCK_TRIES})`)}
+/* restore replaces THIS device's data with the backup. Rows keep their gid (or get the content-derived one), so restoring rows the cloud already has adds nothing.
+   Cloud mode: people, products and shared settings are stamped "now" so the backup's version wins on every device; transactions only in the cloud are NOT deleted
+   (the sync starts again from scratch and downloads them next to the backup); nothing is ever deleted from the cloud by a restore. */
 async function restoreFrom(o){
-  await idb(['kv','tx','stock'],'readwrite',tr=>{const kv=tr.objectStore('kv'),tx=tr.objectStore('tx'),st=tr.objectStore('stock');tx.clear();st.clear();(o.stock||[]).forEach(x=>st.put(x));
-    kv.put(o.people||[],'people');kv.put(o.products||[],'products');kv.put(o.settings||{},'settings');(o.tx||[]).forEach(x=>tx.put(x))});
+  const now=Date.now(),strip=r=>{const c=Object.assign({},r);delete c.sy;delete c.su;return c};
+  const people=(o.people||[]).map(strip),products=(o.products||[]).map(strip),settings=Object.assign({},o.settings||{});
+  if(CLOUD){people.forEach(p=>p.u=now);products.forEach(p=>p.u=now);settings.gu={shop:now,lock:now,rc:now};settings.gsu={};
+    /* this device's own choices are not part of the shared backup */
+    settings.lang=S.settings.lang;settings.langV=S.settings.langV}
+  if(CLOUD)syncStop();
+  await idb(['kv','tx','stock'],'readwrite',tr=>{const kv=tr.objectStore('kv'),tx=tr.objectStore('tx'),st=tr.objectStore('stock');tx.clear();st.clear();(o.stock||[]).forEach(x=>st.put(strip(x)));
+    kv.put(people,'people');kv.put(products,'products');kv.put(settings,'settings');kv.put({people:{},products:{}},'tombs');if(CLOUD)kv.put({},'syncW');(o.tx||[]).forEach(x=>tx.put(strip(x)))});
   await loadAll();P.person=null;P.cart=[];afterWrite();closeModal();toast(t('restored'));render();
+  if(CLOUD&&CL.user)syncStart();
 }
 /* ───────── actions ───────── */
 const err=m=>{const e=$('#f_err');if(e)e.textContent=m};
 const A={
   closeModal,
   askYes(){const cb=askCb;askCb=null;closeModal();if(cb)cb()},
-  tab(d){if(d.tab!=='pos'&&S.settings.pinHash&&!unlocked){pinGate(d.tab);return}if(d.tab!=='settings')ST.on=false;tab=d.tab;render()},
+  tab(d){if(isLocked(d.tab)){pinGate(d.tab);return}if(d.tab!=='settings')ST.on=false;tab=d.tab;render()},
   stTest(){ST.on=!ST.on;ST.keys=[];clearTimeout(ST.timer);if(document.activeElement)document.activeElement.blur();renderSettings()},
   stClear(){ST.results=[];renderSettings()},
-  lock(){unlocked=false;ST.on=false;tab='pos';render()},
+  lock(){unlockedGrp=null;ST.on=false;tab='pos';render()},
   async lang(){S.settings.lang=S.settings.lang==='en'?'ko':'en';document.documentElement.lang=S.settings.lang;await saveSettings();render()},
-  async pinCheck(){if(await hashPin($('#f_pin').value)===S.settings.pinHash){unlocked=true;tab=pinNext||'pos';closeModal();render()}else{err(t('pinWrong'));$('#f_pin').select()}},
+  async pinCheck(){const i=$('#f_pin');if(!i)return;const r=await pinTry(i.value.trim());
+    if(r==='ok'){unlockedGrp=grp(pinNext||'pos');if(pinNext!=='settings')ST.on=false;tab=pinNext||'pos';closeModal();render();return}
+    pinErr(r);if(r!=='locked'){i.value='';i.focus()}},
   async bkChip(){if(dirH&&!dirOK){try{dirOK=(await dirH.requestPermission({mode:'readwrite'}))==='granted'}catch(e){}if(dirOK){backupErr=null;await doBackup()}renderHead();return}A.tab({tab:'settings'})},
   /* pos */
   addItem(d){const p=S.products.find(x=>x.id===d.id);if(!p)return;addToCart(p);render()},
@@ -964,14 +1113,22 @@ const A={
     const p=S.products.find(x=>x.id===d.id);p.stock=(p.stock||0)+parseInt(v,10);await saveProducts([slog(p,'in',parseInt(v,10))]);closeModal();render();toast(`${p.name}: ${t('stock')} ${p.stock}`)},
   delProduct(d){ask(t('delAsk'),async()=>{S.products=S.products.filter(p=>p.id!==d.id);await saveProducts();render()})},
   /* history */
-  voidTx(d){const x=S.tx.find(y=>y.id===+d.id);if(!x||x.type==='void'||S.voided.has(x.id))return;
-    ask(t('voidAsk'),async()=>{if(S.voided.has(x.id))return;const moved=x.type==='sale'&&stockMove(x.items,1);try{await addTx({ts:Date.now(),type:'void',pid:x.pid,amount:-x.amount,ref:x.id},moved)}catch(e){await loadAll();toast(String(e.message||e),'err')}render()})},
+  voidTx(d){const x=S.tx.find(y=>y.id===+d.id);if(!x||x.type==='void'||isDead(x))return;
+    ask(t('voidAsk'),async()=>{if(S.voided.has(x.id))return;try{await addTx({ts:Date.now(),type:'void',pid:x.pid,amount:-x.amount,ref:x.id,refGid:x.gid})}catch(e){await loadAll();toast(String(e.message||e),'err')}render()})},
   csv:exportCsv,
   /* settings */
   async saveSettings(){const rv=$('#s_reorder').value.trim();if(rv&&!/^\d+$/.test(rv)){toast(t('badQty'),'err');return}S.settings.reorder=rv?parseInt(rv,10):null;S.settings.shop=$('#s_shop').value.trim()||'BLC CANTEEN';S.settings.cur=$('#s_cur').value.trim();S.settings.lang=$('#s_lang').value;await saveSettings();render();toast(t('saved'))},
-  pinDlg(){openModal(`<h2>${t('pinSet')}</h2><label>${t('pinNew')}<input id="f_pin" type="password" autocomplete="new-password" autofocus></label><div class="errmsg" id="f_err"></div><div class="btns"><button data-act="closeModal">${t('cancel')}</button><button class="primary" data-act="pinSave" data-primary>${t('save')}</button></div>`)},
-  async pinSave(){const v=$('#f_pin').value;if(v.length<4){err(t('pinNew'));return}S.settings.pinHash=await hashPin(v);unlocked=true;await saveSettings();closeModal();render();toast(t('saved'))},
-  pinClear(){ask(t('pinClear')+'?',async()=>{S.settings.pinHash=null;await saveSettings();render()})},
+  pinDlg(){const has=lockOn();openModal(`<h2>🔒 ${has?t('pinChange'):t('pinSet')}</h2>${has?pinInput('f_pin',t('pinCur')):''}${pinInput('f_pin1',t('pinNew'))}${pinInput('f_pin2',t('pinAgain'))}<div class="errmsg" id="f_err">${has&&lockLeft()?lockedMsg():''}</div><div class="btns"><button data-act="closeModal">${t('cancel')}</button><button class="primary" data-act="pinSave" data-primary>${t('save')}</button></div>`);
+    if(!has)setTimeout(()=>{const f=$('#f_pin1');if(f)f.focus()},40)},
+  async pinSave(d,btn){const a=$('#f_pin1').value.trim(),b=$('#f_pin2').value.trim();
+    if(!/^\d{4,8}$/.test(a)){err(t('pinFmt'));return}if(a!==b){err(t('pinMismatch'));return}
+    if(lockOn()){const r=await pinTry($('#f_pin').value.trim());if(r!=='ok'){pinErr(r);return}}
+    if(btn.disabled)return;btn.disabled=true;
+    const salt=newSalt();S.settings.lockSalt=salt;S.settings.lockHash=await hashPin(salt,a);unlockedGrp='settings';
+    await saveSettings();closeModal();render();toast(t('saved'))},
+  pinClear(){openModal(`<h2>${t('pinClear')}</h2>${pinInput('f_pin',t('pinCur'))}<div class="errmsg" id="f_err">${lockLeft()?lockedMsg():''}</div><div class="btns"><button data-act="closeModal">${t('cancel')}</button><button class="danger" data-act="pinClearGo" data-primary>${t('pinClear')}</button></div>`)},
+  async pinClearGo(){const r=await pinTry($('#f_pin').value.trim());if(r!=='ok'){pinErr(r);return}
+    S.settings.lockHash=null;S.settings.lockSalt=null;unlockedGrp=null;await saveSettings();closeModal();render();toast(t('saved'))},
   async bkFolder(){try{const h=await window.showDirectoryPicker({mode:'readwrite'});dirH=h;dirOK=true;backupErr=null;await kvSet('backupDir',h);await doBackup();render()}catch(e){if(e&&e.name!=='AbortError')toast(String(e.message||e),'err')}},
   bkNow(){download(`canteen-backup-${ymd(new Date())}.json`,JSON.stringify(backupObj()),'application/json')},
   restorePick(){$('#s_file').click()},
@@ -992,15 +1149,222 @@ document.addEventListener('change',e=>{
   if(e.target.id==='s_file'&&e.target.files[0]){const fname=e.target.files[0].name;const fr=new FileReader();fr.onload=()=>{let o;try{o=JSON.parse(fr.result)}catch(_){o=null}
     if(o&&o.app==='school-canteen-cards'&&Array.isArray(o.cards)){importCards(o.cards);return}
     if(!o||o.app!=='school-canteen'||!Array.isArray(o.tx)||!Array.isArray(o.people)){toast(`${t('notBackup')} (${fname})`,'err');return}
-    ask(`${t('restoreAsk')} (${o.people.length} / ${o.tx.length})`,()=>restoreFrom(o))};fr.onerror=()=>toast(`${t('notBackup')} (${fname}: ${fr.error&&fr.error.message||''})`,'err');fr.readAsText(e.target.files[0]);e.target.value=''}
+    ask(`${t(CLOUD?'restoreAskCloud':'restoreAsk')} (${o.people.length} / ${o.tx.length})`,()=>restoreFrom(o))};fr.onerror=()=>toast(`${t('notBackup')} (${fname}: ${fr.error&&fr.error.message||''})`,'err');fr.readAsText(e.target.files[0]);e.target.value=''}
 });
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&modalOpen())closeModal();
   if(e.key==='Enter'&&modalOpen()&&e.target.tagName==='INPUT'){const b=modalEl.querySelector('[data-primary]');if(b){e.preventDefault();b.click()}}
 });
+/* ───────── cloud: shared-PIN sign-in + sync (built site only, see CLOUD) ─────────
+   IndexedDB stays the working store the screens read; this layer copies it to Firestore and back.
+   - tx / stock rows: immutable, one Firestore doc per row, doc id = gid. Upload = rows with sy falsy; download = rows whose gid is not here yet.
+     The unique gid index in IndexedDB makes a second copy of a row impossible.
+   - people / products: one doc per item, last write wins by "u", deletions are tombstones {del:true}.
+   - settings: one doc meta/settings, last write wins per group (SG).
+   - Our own outbox (sy / su / gsu) survives reloads and sign-outs; Firestore's offline cache is used as well, but nothing depends on it.
+   - Every doc carries st = server time of its last write; listeners ask only for docs newer than the last st seen minus 10 minutes. */
+const CLOUD_EMAIL='canteen@blc-canteen.app';
+const pinPass=pin=>'blc-'+pin;
+const SYNC_MARGIN=10*60*1000;
+const COLS=['tx','stock','people','products'];
+const CL={authKnown:false,user:null,auth:null,fs:null,emu:false,unsub:[],ready:{},fromCache:true,pushing:false,pushTimer:null,retry:0,err:null,started:false,gen:0};
+const SI={mode:'in',msg:'',busy:false};
+async function cloudInit(){
+  let cfg=Object.assign({},window.FB_CONFIG);
+  const q=new URLSearchParams(location.search);
+  /* test-only switch: ?emu=1, honoured only when the page itself is on this computer, talks to the local Firebase emulators with a demo project id (never a real project) */
+  CL.emu=/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&q.get('emu')==='1';
+  if(CL.emu)cfg=Object.assign(cfg,{projectId:'demo-blc-canteen',apiKey:'demo-key',authDomain:'demo-blc-canteen.firebaseapp.com'});
+  firebase.initializeApp(cfg);
+  CL.auth=firebase.auth();CL.fs=firebase.firestore();
+  CL.fs.settings({ignoreUndefinedProperties:true});
+  if(CL.emu){CL.auth.useEmulator('http://127.0.0.1:'+(+q.get('authport')||9099),{disableWarnings:true});CL.fs.useEmulator('127.0.0.1',+q.get('fsport')||8080)}
+  try{await CL.fs.enablePersistence({synchronizeTabs:true})}catch(e){console.warn('Firestore offline cache unavailable ('+(e&&e.code||e)+'); unsent changes are still kept in the app\'s own storage')}
+  try{await CL.auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)}catch(e){console.warn('auth persistence',e&&e.code||e)}
+  addEventListener('online',()=>{renderHead();schedulePush(0)});addEventListener('offline',()=>renderHead());
+  CL.auth.onAuthStateChanged(u=>{const was=CL.user;CL.authKnown=true;CL.user=u||null;
+    if(u){try{localStorage.setItem('blc-acct','1')}catch(e){}SI.msg='';SI.mode='in';syncStart()}else syncStop();
+    if(!!u!==!!was){if(modalOpen())closeModal();tab='pos';unlockedGrp=null;ST.on=false}
+    render()});
+}
+/* ── sign-in screen ── */
+function renderSignIn(){const setup=SI.mode==='setup',known=(()=>{try{return localStorage.getItem('blc-acct')==='1'}catch(e){return false}})();
+  const inp=(id,ph)=>`<input id="${id}" type="password" inputmode="numeric" autocomplete="off" placeholder="${ph}" style="font-size:22px;letter-spacing:4px;text-align:center">`;
+  view.innerHTML=`<div class="card" style="max-width:440px;margin:6vh auto 0;display:flex;flex-direction:column;gap:12px">
+   <h2 style="margin:0">🔐 ${t(setup?'siSetupTitle':'siTitle')}</h2><p class="mute" style="margin:0">${t(setup?'siSetupHelp':'siHelp')}</p>
+   ${inp('si_pin','PIN')}${setup?inp('si_pin2',t('siAgain')):''}
+   <div class="errmsg" id="si_err">${esc(SI.msg)}</div>
+   <button class="primary big" data-act="siGo" ${SI.busy?'disabled':''}>${t(setup?'siSetupGo':'siGo')}</button>
+   ${setup?`<button data-act="siMode" data-m="in">${t('cancel')}</button>`:known?'':`<button data-act="siMode" data-m="setup">${t('siFirst')}</button>`}</div>`;
+  setTimeout(()=>{const f=$('#si_pin');if(f&&!modalOpen()&&!SI.busy)f.focus()},30)}
+function siErr(e){const c=e&&e.code||'';
+  if(c==='auth/network-request-failed')return t('siNet');
+  if(c==='auth/too-many-requests')return t('siMany');
+  if(/^auth\/(invalid-credential|wrong-password|user-not-found|invalid-login-credentials|invalid-password)$/.test(c)){let k=false;try{k=localStorage.getItem('blc-acct')==='1'}catch(_){}return t(k?'siWrong':'siWrongFirst')}
+  if(c==='auth/operation-not-allowed')return t('siNotEnabled');
+  return String(e&&e.message||e)}
+/* ── status ── */
+function cloudPending(){let n=0;
+  S.tx.forEach(x=>{if(!x.sy)n++});S.stockLog.forEach(x=>{if(!x.sy)n++});
+  for(const k of ['people','products']){S[k].forEach(p=>{if(p.su!==p.u)n++});for(const id in S.tombs[k]){const tb=S.tombs[k][id];if(tb.su!==tb.u)n++}}
+  const gu=S.settings.gu||{},gsu=S.settings.gsu||{};for(const g in SG)if(gu[g]&&gu[g]!==gsu[g])n++;
+  return n}
+const cloudRejected=()=>S.tx.filter(x=>x.sy===-1).length+S.stockLog.filter(x=>x.sy===-1).length;
+function syncChip(){let cls,txt;
+  if(!CL.user){cls='err';txt=t('signInNeeded')}
+  else{const n=cloudPending(),off=!navigator.onLine||CL.fromCache;
+    if(off){cls='warn';txt=n?`${t('offline')} – ${n} ${t('waitingN')}`:t('offline')}
+    else if(CL.err||cloudRejected()){cls='err';txt=t('syncErr')}
+    else if(n||CL.pushing){cls='warn';txt=t('syncing')}
+    else{cls='ok';txt=t('syncOk')+' ✓'}}
+  return `<button class="chip ${cls}" data-act="syncChip" id="syncChip">☁ ${txt}</button>`}
+function cloudCard(){const n=cloudPending(),rej=cloudRejected();
+  return `<div class="card" style="margin-bottom:14px;max-width:640px"><h2>☁ ${t('cloud')}</h2><p class="mute">${t('cloudHelp')}</p>
+   <p>${syncChip()} &nbsp;${t('pendingN')}: <b id="syncPend">${n}</b>${rej?` · <span class="neg">${t('rejectedN')}: <b>${rej}</b></span>`:''}${CL.err?`<br><span class="neg" style="font-size:13px">${esc(CL.err)}</span>`:''}</p>
+   <div class="row"><button data-act="cpinDlg">🔐 ${t('cpin')}</button><span class="sp"></span><button class="danger" data-act="signOut">${t('signOut')}</button></div></div>`}
+/* ── listeners ── */
+async function syncStart(){
+  if(CL.started||!CL.user)return;CL.started=true;const gen=++CL.gen;CL.ready={};CL.fromCache=true;CL.err=null;
+  const W=Object.assign({},await kvGet('syncW')||{});
+  if(gen!==CL.gen)return;
+  const TS=firebase.firestore.Timestamp;
+  for(const k of COLS){const from=Math.max(0,(W[k]||0)-SYNC_MARGIN);
+    let q=CL.fs.collection(k);if(from>0)q=q.where('st','>=',TS.fromMillis(from));
+    CL.unsub.push(q.onSnapshot({includeMetadataChanges:true},snap=>onColSnap(k,snap,gen),e=>onSnapErr(k,e)))}
+  CL.unsub.push(CL.fs.doc('meta/settings').onSnapshot({includeMetadataChanges:true},snap=>onSetSnap(snap,gen),e=>onSnapErr('settings',e)));
+  renderHead();schedulePush(0)}
+function syncStop(){CL.gen++;CL.unsub.forEach(f=>{try{f()}catch(e){}});CL.unsub=[];CL.started=false;CL.ready={};CL.fromCache=true;clearTimeout(CL.pushTimer)}
+function onSnapErr(k,e){console.error('sync listener',k,e);CL.err=`${k}: ${e&&(e.code||e.message)||e}`;renderHead()}
+function onColSnap(k,snap,gen){
+  const fromServer=!snap.metadata.fromCache;
+  if(fromServer&&CL.err&&CL.err.startsWith(k+': '))CL.err=null;
+  if(k==='tx'&&CL.fromCache!==!fromServer){CL.fromCache=!fromServer;renderHead()}
+  const docs=snap.docChanges().filter(c=>c.type!=='removed').map(c=>({id:c.doc.id,d:c.doc.data(),pend:c.doc.metadata.hasPendingWrites}));
+  serial(async()=>{if(gen!==CL.gen)return;
+    if(docs.length){if(k==='tx'||k==='stock')await ingestRows(k,docs);else await ingestItems(k,docs)}
+    if(fromServer&&!CL.ready[k]){CL.ready[k]=true;schedulePush(0);renderHead()}})}
+const stMs=d=>d&&d.st&&typeof d.st.toMillis==='function'?d.st.toMillis():0;
+async function bumpW(k,ms){if(!ms)return;const W=await kvGet('syncW')||{};if((W[k]||0)<ms){W[k]=ms;await kvSet('syncW',W)}}
+/* rows from the cloud: insert the ones not here (by gid), mark ours that the server now has; balances/stock recomputed once per batch */
+async function ingestRows(k,docs){
+  const isTx=k==='tx',add=[],mark=[];let maxSt=0;
+  for(const {d,pend} of docs){if(!d||!d.gid)continue;
+    if(!pend)maxSt=Math.max(maxSt,stMs(d));
+    const loc=(isTx?S.txG:S.stG).get(d.gid);
+    if(loc){if(!pend&&loc.sy!==1){loc.sy=1;mark.push(loc)}continue}
+    if(pend)continue;
+    const r=Object.assign({},d);delete r.st;delete r.id;r.sy=1;add.push(r)}
+  add.sort((a,b)=>a.ts-b.ts);
+  if(isTx)add.forEach(r=>{if(r.type==='void'){const tg=r.refGid&&S.txG.get(r.refGid);r.ref=tg?tg.id:null}});
+  if(add.length||mark.length)await idb([k],'readwrite',tr=>{const os=tr.objectStore(k);mark.forEach(r=>os.put(r));
+    add.forEach(r=>{const rq=os.add(r);rq.onsuccess=()=>{r.id=rq.result};rq.onerror=ev=>{ev.preventDefault();ev.stopPropagation();r.dup=1}})});
+  const G=isTx?S.txG:S.stG,list=isTx?S.tx:S.stockLog,fresh=[];
+  add.forEach(r=>{if(r.dup||r.id==null||G.get(r.gid))return;delete r.dup;list.push(r);G.set(r.gid,r);fresh.push(r)});
+  if(isTx){const fix=[];S.tx.forEach(r=>{if(r.type==='void'&&r.ref==null&&r.refGid){const tg=S.txG.get(r.refGid);if(tg){r.ref=tg.id;fix.push(r)}}});
+    if(fix.length)await idb(['tx'],'readwrite',tr=>fix.forEach(r=>tr.objectStore('tx').put(r)))}
+  if(fresh.length)rebuild();
+  await bumpW(k,maxSt);
+  if(fresh.length)refreshView();else if(mark.length)renderHead()}
+/* an item from the cloud against ours: newer "u" wins; same u → the larger content wins (same answer on every device);
+   on the first download of a session our never-synced items from before sync (u=1) give way to the cloud's. Returns 'ch' (data changed), 'clean' (only sync marks) or false. */
+function mergeItem(k,d,initial){
+  const f=k==='people'?PF:QF,list=S[k],i=list.findIndex(x=>x.id===d.id),loc=i>=0?list[i]:null,tomb=S.tombs[k],tb=tomb[d.id],ru=+d.u||0;
+  if(d.del){
+    if(loc){if(ru<(loc.u||0)){if(loc.su===loc.u){loc.su=undefined;return 'clean'}return false}list.splice(i,1);SNAP[k].delete(d.id)}
+    if(!tb||tb.u<=ru){tomb[d.id]={u:ru,su:ru};return 'ch'}
+    return loc?'ch':false}
+  if(tb&&tb.u>=ru){if(tb.u>ru&&tb.su===tb.u){tb.su=undefined;return 'clean'}return false}
+  if(tb)delete tomb[d.id];
+  if(!loc){const n={id:d.id};f.forEach(x=>{if(d[x]!==undefined)n[x]=d[x]});n.u=ru;n.su=ru;list.push(n);SNAP[k].set(d.id,sig(n,f));return 'ch'}
+  const lu=loc.u||0;
+  if(sig(d,f)===sig(loc,f)){if(ru>=lu&&(loc.u!==ru||loc.su!==ru)){loc.u=ru;loc.su=ru;return 'clean'}return false}
+  const take=ru>lu||(initial&&lu===1&&loc.su===undefined)||(ru===lu&&sig(d,f)>sig(loc,f));
+  if(take){f.forEach(x=>{if(d[x]===undefined)delete loc[x];else loc[x]=d[x]});loc.u=ru;loc.su=ru;SNAP[k].set(d.id,sig(loc,f));return 'ch'}
+  if(loc.su===loc.u){loc.su=undefined;return 'clean'}
+  return false}
+async function ingestItems(k,docs){let ch=false,any=false,maxSt=0;const initial=!CL.ready[k];
+  for(const {id,d,pend} of docs){if(pend||!d)continue;maxSt=Math.max(maxSt,stMs(d));
+    const r=mergeItem(k,Object.assign({},d,{id}),initial);if(r==='ch')ch=true;if(r)any=true}
+  if(ch&&k==='products')recomputeStock();
+  if(any)await idb(['kv'],'readwrite',tr=>{const kv=tr.objectStore('kv');kv.put(S[k],k);kv.put(S.tombs,'tombs')});
+  await bumpW(k,maxSt);
+  if(ch)refreshView();else if(any)renderHead()}
+function onSetSnap(snap,gen){
+  const fromServer=!snap.metadata.fromCache,pend=snap.metadata.hasPendingWrites,d=snap.exists?snap.data():null;
+  serial(async()=>{if(gen!==CL.gen)return;let ch=false,data=false;
+    if(d&&!pend){const st=S.settings,gu=st.gu||(st.gu={}),gsu=st.gsu||(st.gsu={}),initial=!CL.ready.settings;
+      for(const g in SG){const r=d[g];if(!r||typeof r!=='object')continue;const ru=+r.u||0,lu=gu[g]||0,fl=SG[g];
+        if(sig(r,fl)===sig(st,fl)){if(ru>=lu&&(gu[g]!==ru||gsu[g]!==ru)){gu[g]=ru;gsu[g]=ru;ch=true}continue}
+        const take=ru>lu||(initial&&lu===1&&gsu[g]===undefined)||(ru===lu&&sig(r,fl)>sig(st,fl));
+        if(take){fl.forEach(x=>{if(r[x]===undefined||r[x]===null)delete st[x];else st[x]=r[x]});gu[g]=ru;gsu[g]=ru;SNAP.settings[g]=sig(st,fl);ch=true;data=true}
+        else if(gsu[g]===gu[g]){gsu[g]=undefined;ch=true}}}
+    if(ch)await kvSet('settings',S.settings);
+    if(fromServer&&!CL.ready.settings){CL.ready.settings=true;schedulePush(0)}
+    if(data)refreshView();else if(ch)renderHead()})}
+/* ── upload ── */
+function schedulePush(ms){if(!CLOUD)return;clearTimeout(CL.pushTimer);CL.pushTimer=setTimeout(syncPush,ms==null?300:ms)}
+const FV=()=>firebase.firestore.FieldValue;
+/* the same row always gives the same document (only st differs), so a repeated upload is allowed by the rules and changes nothing */
+function rowDoc(r){const d={};for(const k in r){if(k==='id'||k==='sy'||k==='ref'||k==='dup'||r[k]===undefined)continue;d[k]=r[k]}d.st=FV().serverTimestamp();return d}
+function collectOps(max){const ops=[];
+  if(CL.ready.tx)for(const x of S.tx){if(ops.length>=max)break;if(!x.sy)ops.push({c:'tx',row:x})}
+  if(CL.ready.stock)for(const l of S.stockLog){if(ops.length>=max)break;if(!l.sy)ops.push({c:'stock',row:l})}
+  for(const k of ['people','products']){if(!CL.ready[k])continue;
+    for(const p of S[k]){if(ops.length>=max)break;if(p.su!==p.u)ops.push({c:k,item:p,u:p.u})}
+    for(const id in S.tombs[k]){if(ops.length>=max)break;const tb=S.tombs[k][id];if(tb.su!==tb.u)ops.push({c:k,tomb:tb,id,u:tb.u})}}
+  if(CL.ready.settings){const gu=S.settings.gu||{},gsu=S.settings.gsu||{};for(const g in SG)if(gu[g]&&gu[g]!==gsu[g]&&ops.length<max)ops.push({c:'settings',g,u:gu[g]})}
+  return ops}
+function opWrite(op){
+  if(op.c==='settings'){const st=S.settings,o={u:op.u};SG[op.g].forEach(x=>o[x]=st[x]===undefined?null:st[x]);return [CL.fs.doc('meta/settings'),{[op.g]:o,st:FV().serverTimestamp()},{merge:true}]}
+  if(op.row)return [CL.fs.collection(op.c).doc(op.row.gid),rowDoc(op.row)];
+  if(op.tomb)return [CL.fs.collection(op.c).doc(op.id),{id:op.id,u:op.u,del:true,st:FV().serverTimestamp()}];
+  const f=op.c==='people'?PF:QF,d={id:op.item.id,u:op.u};f.forEach(x=>{if(op.item[x]!==undefined)d[x]=op.item[x]});d.st=FV().serverTimestamp();
+  return [CL.fs.collection(op.c).doc(op.item.id),d]}
+async function markDone(ops,refused){const rows={tx:[],stock:[]};let items=false,set=false;
+  ops.forEach(op=>{if(op.row){op.row.sy=refused?-1:1;rows[op.c].push(op.row)}
+    else if(op.tomb){op.tomb.su=op.u;items=true}else if(op.item){op.item.su=op.u;items=true}else{(S.settings.gsu||(S.settings.gsu={}))[op.g]=op.u;set=true}});
+  const stores=['kv',...['tx','stock'].filter(k=>rows[k].length)];
+  await idb(stores,'readwrite',tr=>{rows.tx.forEach(r=>tr.objectStore('tx').put(r));rows.stock.forEach(r=>tr.objectStore('stock').put(r));
+    const kv=tr.objectStore('kv');if(items){kv.put(S.people,'people');kv.put(S.products,'products');kv.put(S.tombs,'tombs')}if(set)kv.put(S.settings,'settings')})}
+async function pushEach(ops){for(const op of ops){const [ref,d,o]=opWrite(op);
+  try{await (o?ref.set(d,o):ref.set(d));await markDone([op])}
+  catch(e){if(e&&e.code==='permission-denied'&&CL.auth.currentUser){console.error('sync: refused by the server',op.c,op.row?op.row.gid:op.id||op.g||op.item&&op.item.id,e);CL.err='permission-denied';await markDone([op],true)}else throw e}}}
+async function syncPush(){
+  if(!CL.user||!CL.started||CL.pushing)return;CL.pushing=true;const gen=CL.gen;renderHead();
+  try{for(let guard=0;guard<500&&gen===CL.gen;guard++){const ops=collectOps(400);if(!ops.length){if(CL.err&&CL.err!=='permission-denied'&&!/: /.test(CL.err))CL.err=null;break}
+      const b=CL.fs.batch();ops.forEach(op=>{const [ref,d,o]=opWrite(op);if(o)b.set(ref,d,o);else b.set(ref,d)});
+      try{await b.commit();await markDone(ops)}
+      catch(e){if(e&&e.code==='permission-denied'&&CL.auth.currentUser)await pushEach(ops);else throw e}
+      if(CL.err!=='permission-denied')CL.err=null;CL.retry=0}}
+  catch(e){console.warn('sync upload',e);CL.err=String(e&&(e.code||e.message)||e);CL.retry=Math.min((CL.retry||0)+1,6);schedulePush(1000*Math.pow(2,CL.retry))}
+  finally{CL.pushing=false;renderHead();if(tab==='settings'&&!modalOpen())refreshView()}}
+Object.assign(A,{
+  siMode(d){SI.mode=d.m;SI.msg='';render()},
+  async siGo(){if(SI.busy)return;const setup=SI.mode==='setup',pin=(($('#si_pin')||{}).value||'').trim();
+    const msg=m=>{SI.msg=m;const e=$('#si_err');if(e)e.textContent=m};
+    if(!/^\d{6,12}$/.test(pin)){msg(t('siFmt'));return}
+    if(setup&&pin!==(($('#si_pin2')||{}).value||'').trim()){msg(t('pinMismatch'));return}
+    SI.busy=true;const b=document.querySelector('[data-act=siGo]');if(b)b.disabled=true;msg('…');
+    try{if(setup)await CL.auth.createUserWithEmailAndPassword(CLOUD_EMAIL,pinPass(pin));else await CL.auth.signInWithEmailAndPassword(CLOUD_EMAIL,pinPass(pin));SI.msg=''}
+    catch(e){if(e&&e.code==='auth/email-already-in-use'){try{localStorage.setItem('blc-acct','1')}catch(_){}SI.mode='in';SI.msg=t('siExists');SI.busy=false;render();return}
+      msg(siErr(e))}
+    finally{SI.busy=false;const b2=document.querySelector('[data-act=siGo]');if(b2)b2.disabled=false}},
+  syncChip(){if(CL.user)A.tab({tab:'settings'})},
+  cpinDlg(){openModal(`<h2>🔐 ${t('cpin')}</h2><p class="mute" style="margin:0">${t('cpinHelp')}</p>${pinInput('f_pin',t('cpinCur'))}${pinInput('f_pin1',t('cpinNew'))}${pinInput('f_pin2',t('pinAgain'))}<div class="errmsg" id="f_err"></div><div class="btns"><button data-act="closeModal">${t('cancel')}</button><button class="primary" data-act="cpinSave" data-primary>${t('save')}</button></div>`)},
+  async cpinSave(d,btn){const cur=$('#f_pin').value.trim(),a=$('#f_pin1').value.trim(),b=$('#f_pin2').value.trim();
+    if(!/^\d{6,12}$/.test(a)){err(t('siFmt'));return}if(a!==b){err(t('pinMismatch'));return}
+    if(btn.disabled)return;btn.disabled=true;
+    try{const u=CL.auth.currentUser;await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(CLOUD_EMAIL,pinPass(cur)));await u.updatePassword(pinPass(a));closeModal();toast(t('cpinDone'))}
+    catch(e){btn.disabled=false;err(siErr(e))}},
+  signOut(){const n=cloudPending();ask(t('signOutAsk')+(n?` ${t('signOutPend')} ${n}`:''),async()=>{syncStop();try{await CL.auth.signOut()}catch(e){toast(String(e&&e.message||e),'err')}})},
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&(e.target.id==='si_pin'||e.target.id==='si_pin2')){e.preventDefault();A.siGo()}});
 /* ───────── start ───────── */
 (async()=>{
-  try{db=await openDB();await loadAll();await initBackup();if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});render();await registerBuiltinCards();usbAuto()}
+  try{db=await openDB();await loadAll();await initBackup();if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});render();
+    if(CLOUD){try{await cloudInit()}catch(e){console.error(e);view.innerHTML=`<div class="card"><h2 class="neg">☁ ${t('syncErr')}</h2><p class="mute">${esc(e&&e.message||e)}</p></div>`}}
+    else await registerBuiltinCards();
+    usbAuto()}
   catch(e){db=undefined;view.innerHTML=`<div class="card"><h2 class="neg">${t('noStore')}</h2><p>${t('noStoreHow')}</p><p class="mute">${esc(e&&e.message||e)}</p></div>`}
 })();
 </script>
