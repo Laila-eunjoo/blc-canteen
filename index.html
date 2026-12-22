@@ -165,11 +165,11 @@ sale:['판매','Sale'],voidT:['취소','Void'],voided:['취소됨','Voided'],voi
 csv:['엑셀(CSV) 내보내기','Export CSV'],byProduct:['물품별 판매','Sales by product'],qty:['수량','Qty'],noTx:['거래가 없습니다','No transactions'],
 txCount:['거래 수','Transactions'],adjusts:['조정','Adjustments'],byName:['이름 선택','by name'],
 shopName:['매점 이름','Canteen name'],currency:['화폐 기호','Currency symbol'],language:['언어','Language'],
-locks:['탭 잠금','Tab locks'],lkHelp:['탭마다 PIN을 따로 정할 수 있습니다. 잠긴 탭은 열 때마다 그 탭의 PIN을 물어보고, 다른 탭으로 가면 다시 잠깁니다. [판매]는 잠기지 않습니다. 모든 기기에 똑같이 적용됩니다. 직원이 함부로 열지 못하게 하는 잠금이며 강한 보안 장치는 아닙니다.','Each tab can have its own PIN. A locked tab asks for its PIN every time it is opened and locks again when you leave it. Sell is never locked. The same locks apply on every device. They keep staff out of those screens; they are not strong security.'],
-lkOn:['잠김','Locked'],lkOff:['잠금 없음','No lock'],pinSet:['PIN 설정','Set PIN'],pinChange:['변경','Change'],pinClear:['해제','Remove'],pinEnter:['이 탭의 PIN을 입력하세요','Enter the PIN for this tab'],pinWrong:['PIN이 틀렸습니다','Wrong PIN'],
-lkAll:['네 탭 모두 같은 PIN으로','Set the same PIN for all four'],lkForgot:['PIN을 잊었나요? 매점 PIN으로 초기화','Forgot the PIN? Reset with the canteen PIN'],lkReset:['탭 잠금 초기화','Reset the tab locks'],
-lkResetHelp:['로그인할 때 쓰는 매점 PIN을 입력하면 네 탭의 잠금이 모든 기기에서 풀립니다. 그다음 PIN을 다시 정하세요.','Enter the canteen PIN (the one used to sign in). All four tab locks are removed on every device; then set new PINs.'],
-lkResetGo:['초기화','Reset'],lkResetDone:['탭 잠금이 모두 풀렸습니다. 새 PIN을 정하세요.','All tab locks removed. Set new PINs now.'],lkResetNet:['초기화하려면 인터넷이 필요합니다. 연결한 뒤 다시 하세요. 바뀐 것은 없습니다.','Resetting needs internet. Connect, then try again. Nothing was changed.'],
+locks:['잠금','Locks'],lkHelp:['탭마다 PIN을 따로 정할 수 있습니다. 잠긴 탭은 열 때마다 그 탭의 PIN을 물어보고, 다른 탭으로 가면 다시 잠깁니다. [판매] 탭은 잠기지 않지만, [이름 검색]에 PIN을 정하면 카드 없이 이름으로 손님을 고를 때마다 PIN을 물어봅니다. 카드 스캔에는 PIN이 필요 없습니다. 모든 기기에 똑같이 적용됩니다. 직원이 함부로 열지 못하게 하는 잠금이며 강한 보안 장치는 아닙니다.','Each tab can have its own PIN. A locked tab asks for its PIN every time it is opened and locks again when you leave it. The Sell tab is never locked, but with a Name search PIN, picking a customer by name (without the card) asks for that PIN every time. Scanning a card never needs a PIN. The same locks apply on every device. They keep staff out of those screens; they are not strong security.'],
+lkOn:['잠김','Locked'],lkOff:['잠금 없음','No lock'],lkSearch:['이름 검색 (판매)','Name search (Sell)'],lkSearchOff:['잠금 없음 — 누구나 이름으로 손님을 고를 수 있습니다','No lock — anyone can pick a customer by name'],pinEnterS:['이름으로 찾으려면 PIN을 입력하세요','Enter the PIN to search by name'],pinSet:['PIN 설정','Set PIN'],pinChange:['변경','Change'],pinClear:['해제','Remove'],pinEnter:['이 탭의 PIN을 입력하세요','Enter the PIN for this tab'],pinWrong:['PIN이 틀렸습니다','Wrong PIN'],
+lkAll:['다섯 곳 모두 같은 PIN으로','Set the same PIN for all five'],lkForgot:['PIN을 잊었나요? 매점 PIN으로 초기화','Forgot the PIN? Reset with the canteen PIN'],lkReset:['잠금 초기화','Reset the locks'],
+lkResetHelp:['로그인할 때 쓰는 매점 PIN을 입력하면 다섯 곳의 잠금이 모두, 모든 기기에서 풀립니다. 그다음 PIN을 다시 정하세요.','Enter the canteen PIN (the one used to sign in). All five locks are removed on every device; then set new PINs.'],
+lkResetGo:['초기화','Reset'],lkResetDone:['잠금이 모두 풀렸습니다. 새 PIN을 정하세요.','All locks removed. Set new PINs now.'],lkResetNet:['초기화하려면 인터넷이 필요합니다. 연결한 뒤 다시 하세요. 바뀐 것은 없습니다.','Resetting needs internet. Connect, then try again. Nothing was changed.'],
 pinNew:['새 PIN (숫자 4–8자리)','New PIN (4–8 digits)'],pinCur:['현재 PIN','Current PIN'],pinAgain:['새 PIN 한 번 더','New PIN again'],
 pinFmt:['숫자 4–8자리로 입력하세요','Enter 4 to 8 digits'],pinMismatch:['두 PIN이 다릅니다','The two PINs are different'],pinLocked:['5번 틀려서 잠겼습니다. 다시 시도까지','Locked after 5 wrong tries. Try again in'],minN:['분','min'],
 pinNone:['잠긴 탭이 없습니다 — 지금은 모든 탭이 누구에게나 열려 있습니다.','No tab is locked yet — every tab is open to anyone.'],
@@ -281,12 +281,14 @@ const kvSet=(k,v)=>idb(['kv'],'readwrite',tr=>{tr.objectStore('kv').put(v,k)});
 const PF=['name','role','group','code','no','active'],QF=['name','price','barcode','cost','reorder','active','sb'];
 /* shared settings, synced per group; language, backup folder, printer, lockout counter stay on each device */
 const SG={shop:['shop','cur','reorder'],lock:['locks'],rc:['rcAuto','rcWidth']};
-/* tab locks: {people:{h,s},…} = salted hash + salt per tab, always in the same key order (Firestore returns map keys sorted), null when no tab is locked */
-const LOCKED=['people','products','history','settings'];
+/* locks: {people:{h,s},…} = salted hash + salt per tab, plus "search" = picking a customer by name on Sell; always in the same key order (Firestore returns map keys sorted), null when nothing is locked */
+const LTABS=['people','products','history','settings'],LOCKED=[...LTABS,'search'];
 function normLocks(o){const r={};let n=0;if(o&&typeof o==='object')for(const g of LOCKED){const v=o[g];if(v&&v.h){r[g]={h:String(v.h),s:String(v.s||'')};n++}}return n?r:null}
 /* before 12-22 one PIN (lockHash/lockSalt) locked all four tabs: the same hash and salt for each tab */
-const locksFromOld=(h,s)=>h?normLocks(Object.fromEntries(LOCKED.map(g=>[g,{h,s:s||'canteen'}]))):null;
+const locksFromOld=(h,s)=>h?normLocks(Object.fromEntries(LTABS.map(g=>[g,{h,s:s||'canteen'}]))):null;
 const sig=(o,f)=>JSON.stringify(f.map(k=>k==='locks'?normLocks(o[k]):o[k]===undefined?null:o[k]));
+/* which of two different copies with the same "u" wins. A build that does not know the search lock drops it but keeps the "u": the copy that still has it wins, so that device cannot erase the lock when it updates */
+const rank=(o,f)=>(f.includes('locks')&&(normLocks(o.locks)||{}).search?'1':'0')+sig(o,f);
 /* the last saved/received version of each item: a save stamps a new "u" only on items that really changed, and an item gone from the list leaves a tombstone */
 const SNAP={people:new Map(),products:new Map(),settings:{}};
 function snapAll(){for(const k of ['people','products']){const f=k==='people'?PF:QF;SNAP[k]=new Map(S[k].map(p=>[p.id,sig(p,f)]))}for(const g in SG)SNAP.settings[g]=sig(S.settings,SG[g])}
@@ -390,6 +392,7 @@ function afterWrite(){dirty=true;scheduleBackup();if(bc)bc.postMessage('changed'
 /* data changed underneath (another tab, another device): redraw, but never under someone's typing */
 function refreshView(){
   if(P.person)P.person=personById(P.person.id)||null;
+  if(tab==='pos'&&$('#psearch')&&searchLocked()){render();return}
   const a=document.activeElement;
   if((a&&a!==document.body&&view.contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))||(tab==='settings'&&ST.on)){renderHead();return}
   render()}
@@ -430,12 +433,19 @@ function renderHead(){
 }
 /* ───────── tab locks ─────────
    A UI lock for staff, NOT a security boundary: the hash and salt sit in the synced settings, anyone holding the device and devtools can read data.
-   People, Products, History and Settings each have their own PIN (or none); Sell is never locked. Opening a locked one asks for its PIN, leaving it locks it again. */
+   People, Products, History and Settings each have their own PIN (or none); the Sell tab is never locked. Opening a locked one asks for its PIN, leaving it locks it again. */
 const grp=x=>x==='person'?'people':x;
 const lockOf=g=>(S.settings.locks||{})[g]||null;
 const anyLock=()=>LOCKED.some(lockOf);
 const isLocked=x=>!!lockOf(grp(x))&&unlockedGrp!==grp(x);
+/* the name search on Sell: one right PIN = one customer. It locks again once anybody is selected (by name or card), on Clear, on leaving Sell, or after 60 s.
+   Scanning a card does not go through here. A PIN changed on another device ends an open search too (h). */
+const SEARCH_MS=60*1000,NS={till:0,h:null,timer:null};
+const searchLocked=()=>{const L=lockOf('search');return !!L&&!(NS.till>nowFn()&&NS.h===L.h)};
+function searchRelock(){clearTimeout(NS.timer);NS.till=0}
+function searchUnlock(){searchRelock();NS.h=(lockOf('search')||{}).h;NS.till=nowFn()+SEARCH_MS;NS.timer=setTimeout(()=>{searchRelock();if(tab==='pos'&&$('#psearch'))render()},SEARCH_MS)}
 function render(){
+  if(tab!=='pos'||P.person||(CLOUD&&!CL.user))searchRelock();
   if(CLOUD&&!CL.authKnown){renderHead();view.innerHTML='<p class="mute">Loading…</p>';return}
   if(CLOUD&&!CL.user){renderHead();renderSignIn();return}
   if(unlockedGrp&&(grp(tab)!==unlockedGrp||!lockOf(unlockedGrp)))unlockedGrp=null;
@@ -449,7 +459,7 @@ function renderPOS(){
   const cust=per?`<div class="cust on"><div class="row"><div class="name">${esc(per.name)}</div><span class="sp"></span><button class="small" data-act="dropPerson">${t('change')}</button></div>
       <div class="mute">${t(per.role)}${per.group?' · '+esc(per.group):''}${P.manual?' · '+t('manualPick'):''}</div>
       <div class="bal">${t('balance')}: <b>${money(bal)}</b></div></div>`
-    :`<div class="cust"><div class="scanmsg">📷 ${t('scanPrompt')}</div><input id="psearch" placeholder="${t('findByName')}" autocomplete="off"><div class="results" id="pres"></div></div>`;
+    :`<div class="cust"><div class="scanmsg">📷 ${t('scanPrompt')}</div>${searchLocked()?`<button id="psearchLk" data-act="searchGate" style="width:100%">🔒 ${t('findByName')}</button>`:`<input id="psearch" placeholder="${t('findByName')}" autocomplete="off"><div class="results" id="pres"></div>`}</div>`;
   view.innerHTML=`<div class="pos"><section>
     <div class="grid">${prods.map(p=>`<button class="prod" data-act="addItem" data-id="${p.id}"><b>${esc(p.name)}</b><span>${fmt(p.price)}</span>${p.stock!=null?`<small class="${p.stock<=0?'neg':isLow(p)?'warnc':'mute'}">${p.stock<=0?t('soldOut')+' ':''}${t('stock')} ${p.stock}</small>`:''}</button>`).join('')}
     <button class="prod other" data-act="customItem">+ ${t('otherAmt')}</button></div>
@@ -466,7 +476,7 @@ function renderPOS(){
   </aside></div>`;
 }
 function renderSearchResults(q){
-  const el=$('#pres');if(!el)return;q=q.trim().toLowerCase();
+  const el=$('#pres');if(!el)return;if(searchLocked()){render();return}q=q.trim().toLowerCase();
   if(!q){el.innerHTML='';return}
   el.innerHTML=S.people.filter(p=>p.active&&p.name.toLowerCase().includes(q)).slice(0,8).map(p=>`<button data-act="pickPerson" data-id="${p.id}"><span>${esc(p.name)} <span class="mute">${t(p.role)}${p.group?' · '+esc(p.group):''}</span></span>${money(balOf(p.id))}</button>`).join('');
 }
@@ -954,7 +964,7 @@ function renderPerson(){
 /* ───────── settings ───────── */
 function renderSettings(){
   const fs='showDirectoryPicker' in window;
-  view.innerHTML=(anyLock()?'':`<div class="credit" style="margin-bottom:14px;max-width:640px;font-size:16px">🔓 ${t('pinNone')}</div>`)+lockCard()+(CLOUD?cloudCard():'')+stPanel()+`<div class="card" style="margin-bottom:14px;max-width:640px"><h2>${t('settings')}</h2>
+  view.innerHTML=(LTABS.some(lockOf)?'':`<div class="credit" style="margin-bottom:14px;max-width:640px;font-size:16px">🔓 ${t('pinNone')}</div>`)+lockCard()+(CLOUD?cloudCard():'')+stPanel()+`<div class="card" style="margin-bottom:14px;max-width:640px"><h2>${t('settings')}</h2>
    <div class="row" style="align-items:flex-end"><label style="flex:2">${t('shopName')}<input id="s_shop" value="${esc(S.settings.shop)}"></label><label style="flex:1">${t('currency')}<input id="s_cur" value="${esc(S.settings.cur)}"></label>
    <label style="flex:1">${t('language')}<select id="s_lang"><option value="ko" ${S.settings.lang==='ko'?'selected':''}>한국어</option><option value="en" ${S.settings.lang==='en'?'selected':''}>English</option></select></label><button class="primary" data-act="saveSettings">${t('save')}</button></div>
    <div class="row" style="align-items:flex-end;margin-top:12px"><label style="max-width:200px">${t('reorderDefault')}<input id="s_reorder" inputmode="numeric" value="${S.settings.reorder!=null?S.settings.reorder:''}"></label><span class="mute" style="flex:1;font-size:13px">${t('reorderDefaultHelp')}</span></div></div>
@@ -972,8 +982,9 @@ function renderSettings(){
 }
 /* the reset needs the canteen PIN, so it exists in cloud mode only; opened from disk there is no second PIN and no way around a forgotten one */
 const forgotBtn=()=>CLOUD?`<button class="link" data-act="lkReset">${t('lkForgot')}</button>`:'';
+const lkName=g=>t(g==='search'?'lkSearch':g);
 function lockCard(){return `<div class="card" id="lockCard" style="margin-bottom:14px;max-width:640px"><h2>🔒 ${t('locks')}</h2><p class="mute">${t('lkHelp')}</p>
-  ${LOCKED.map(g=>{const on=!!lockOf(g);return `<div class="lockrow" data-lk="${g}"><b>${t(g)}</b><span class="${on?'pos-n':'mute'}">${on?'🔒 '+t('lkOn'):t('lkOff')}</span><span class="sp"></span>${on?`<button data-act="lkDlg" data-g="${g}">${t('pinChange')}</button><button class="danger" data-act="lkDel" data-g="${g}">${t('pinClear')}</button>`:`<button class="primary" data-act="lkDlg" data-g="${g}">${t('pinSet')}</button>`}</div>`}).join('')}
+  ${LOCKED.map(g=>{const on=!!lockOf(g);return `<div class="lockrow" data-lk="${g}"><b>${lkName(g)}</b><span class="${on?'pos-n':'mute'}">${on?'🔒 '+t('lkOn'):t(g==='search'?'lkSearchOff':'lkOff')}</span><span class="sp"></span>${on?`<button data-act="lkDlg" data-g="${g}">${t('pinChange')}</button><button class="danger" data-act="lkDel" data-g="${g}">${t('pinClear')}</button>`:`<button class="primary" data-act="lkDlg" data-g="${g}">${t('pinSet')}</button>`}</div>`}).join('')}
   <div class="lockrow"><button data-act="lkAll">${t('lkAll')}</button><span class="sp"></span>${anyLock()?forgotBtn():''}</div></div>`}
 /* a lock PIN is stored as SHA-256(salt+":"+PIN). The old admin PIN has salt "canteen". Without crypto.subtle (plain http on a LAN address) it falls back to "plain:" */
 async function hashPin(salt,s){if(crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+':'+s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}return 'plain:'+salt+':'+s}
@@ -1007,7 +1018,7 @@ const pinBtns=(act,label,g,danger)=>`<div class="btns"><button data-act="closeMo
 const pinErrBox=chk=>`<div class="errmsg" id="f_err">${chk&&lockLeft()?lockedMsg():''}</div>`;
 let pinNext=null;
 function pinGate(next){pinNext=next;const left=lockLeft();
-  openModal(`<h2>🔒 ${t(grp(next))}</h2>${left?'':pinInput('f_pin',t('pinEnter'),true)}${pinErrBox(true)}${forgotBtn()}${pinBtns(left?'':'pinCheck',t('ok'))}`)}
+  openModal(`<h2>🔒 ${lkName(grp(next))}</h2>${left?'':pinInput('f_pin',t(next==='search'?'pinEnterS':'pinEnter'),true)}${pinErrBox(true)}${forgotBtn()}${pinBtns(left?'':'pinCheck',t('ok'))}`)}
 function pinErr(r){if(r==='locked'){err(lockedMsg());modalEl.querySelectorAll('.pinx').forEach(i=>i.disabled=true);return}if(r==='format'){err(t('pinFmt'));return}err(`${t('pinWrong')} (${lockSt().n}/${LOCK_TRIES})`)}
 /* pin=null removes the lock of these tabs */
 async function putLocks(tabs,pin){const e={};
@@ -1044,6 +1055,7 @@ const A={
   lock(){unlockedGrp=null;ST.on=false;tab='pos';render()},
   async lang(){S.settings.lang=S.settings.lang==='en'?'ko':'en';document.documentElement.lang=S.settings.lang;await saveSettings();render()},
   async pinCheck(){const i=$('#f_pin');if(!i)return;const r=await pinTry(grp(pinNext||'pos'),i.value.trim());
+    if(r==='ok'&&pinNext==='search'){closeModal();searchUnlock();render();const q=$('#psearch');if(q)q.focus();return}
     if(r==='ok'){unlockedGrp=grp(pinNext||'pos');if(pinNext!=='settings')ST.on=false;tab=pinNext||'pos';closeModal();render();return}
     pinErr(r);if(r!=='locked'){i.value='';i.focus()}},
   async bkChip(){if(dirH&&!dirOK){try{dirOK=(await dirH.requestPermission({mode:'readwrite'}))==='granted'}catch(e){}if(dirOK){backupErr=null;await doBackup()}renderHead();return}A.tab({tab:'settings'})},
@@ -1052,7 +1064,8 @@ const A={
   qty(d){const c=P.cart[+d.i];if(!c)return;c.qty+=+d.d;if(c.qty<=0)P.cart.splice(+d.i,1);render()},
   customItem(){openModal(`<h2>${t('otherAmt')}</h2><label>${t('what')}<input id="f_name" value="${t('otherAmt')}"></label><label>${t('amount')} (${esc(S.settings.cur)})<input id="f_amt" inputmode="decimal" autocomplete="off" autofocus></label><div class="errmsg" id="f_err"></div><div class="btns"><button data-act="closeModal">${t('cancel')}</button><button class="primary" data-act="addCustom" data-primary>${t('add')}</button></div>`)},
   addCustom(){const a=parseAmt($('#f_amt').value);if(!(a>0)){err(t('needAmount'));return}P.cart.push({id:'x'+uid(),name:$('#f_name').value.trim()||t('otherAmt'),price:a,qty:1});P.done=null;closeModal();render()},
-  pickPerson(d){const p=personById(d.id);if(!p)return;P.person=p;P.manual=true;P.done=null;render()},
+  searchGate(){pinGate('search')},
+  pickPerson(d){if(searchLocked()){render();pinGate('search');return}const p=personById(d.id);if(!p)return;P.person=p;P.manual=true;P.done=null;render()},
   dropPerson(){P.person=null;P.manual=false;render()},
   receipt(d){printReceipt(S.tx.find(x=>x.id===+d.id))},
   async usbConnect(){
@@ -1064,7 +1077,7 @@ const A={
   async rcSave(){S.settings.rcAuto=$('#s_rcauto').checked;S.settings.rcWidth=+$('#s_rcw').value;await saveSettings();render();toast(t('saved'))},
   rcTest(){const x=S.tx.filter(y=>y.type==='sale').pop();if(x){printReceipt(x);return}
     printReceipt({id:0,ts:Date.now(),type:'sale',pid:'',amount:-2000,items:[{n:'TEST',p:2000,q:1}]})},
-  clearPos(){P.person=null;P.manual=false;P.cart=[];P.done=null;render()},
+  clearPos(){searchRelock();P.person=null;P.manual=false;P.cart=[];P.done=null;render()},
   pay,
   /* people */
   personDlg(d){personDlg(d.id||'')},
@@ -1159,8 +1172,8 @@ const A={
   csv:exportCsv,
   /* settings */
   async saveSettings(){const rv=$('#s_reorder').value.trim();if(rv&&!/^\d+$/.test(rv)){toast(t('badQty'),'err');return}S.settings.reorder=rv?parseInt(rv,10):null;S.settings.shop=$('#s_shop').value.trim()||'BLC CANTEEN';S.settings.cur=$('#s_cur').value.trim();S.settings.lang=$('#s_lang').value;await saveSettings();render();toast(t('saved'))},
-  /* tab locks: set / change / remove one, set all four, reset with the canteen PIN */
-  lkDlg(d){const has=!!lockOf(d.g);openModal(`<h2>🔒 ${t(d.g)} — ${t(has?'pinChange':'pinSet')}</h2>${has?pinInput('f_pin',t('pinCur'),true):''}${pinInput('f_pin1',t('pinNew'),!has)}${pinInput('f_pin2',t('pinAgain'))}${pinErrBox(has)}${has?forgotBtn():''}${pinBtns('lkSave',t('save'),d.g)}`)},
+  /* locks: set / change / remove one, set all five, reset with the canteen PIN */
+  lkDlg(d){const has=!!lockOf(d.g);openModal(`<h2>🔒 ${lkName(d.g)} — ${t(has?'pinChange':'pinSet')}</h2>${has?pinInput('f_pin',t('pinCur'),true):''}${pinInput('f_pin1',t('pinNew'),!has)}${pinInput('f_pin2',t('pinAgain'))}${pinErrBox(has)}${has?forgotBtn():''}${pinBtns('lkSave',t('save'),d.g)}`)},
   async lkSave(d,btn){const a=$('#f_pin1').value.trim(),b=$('#f_pin2').value.trim(),c=$('#f_pin');
     if(!/^\d{4,8}$/.test(a)){err(t('pinFmt'));return}if(a!==b){err(t('pinMismatch'));return}
     if(btn.disabled)return;
@@ -1168,9 +1181,9 @@ const A={
     btn.disabled=true;
     if(c){const r=await pinTry(d.g,c.value.trim());if(r!=='ok'){btn.disabled=false;pinErr(r);return}}
     await putLocks([d.g],a);toast(t('saved'))},
-  lkDel(d){openModal(`<h2>🔓 ${t(d.g)} — ${t('pinClear')}</h2>${pinInput('f_pin',t('pinCur'),true)}${pinErrBox(true)}${forgotBtn()}${pinBtns('lkDelGo',t('pinClear'),d.g,true)}`)},
+  lkDel(d){openModal(`<h2>🔓 ${lkName(d.g)} — ${t('pinClear')}</h2>${pinInput('f_pin',t('pinCur'),true)}${pinErrBox(true)}${forgotBtn()}${pinBtns('lkDelGo',t('pinClear'),d.g,true)}`)},
   async lkDelGo(d){const r=await pinTry(d.g,$('#f_pin').value.trim());if(r!=='ok'){pinErr(r);return}await putLocks([d.g],null);toast(t('saved'))},
-  lkAll(){const sets=lockSets();openModal(`<h2>🔒 ${t('lkAll')}</h2>${sets.map((l,i)=>pinInput('f_cur'+i,`${t('pinCur')} — ${l.map(t).join(' · ')}`,i===0)).join('')}${pinInput('f_pin1',t('pinNew'),!sets.length)}${pinInput('f_pin2',t('pinAgain'))}${pinErrBox(sets.length)}${sets.length?forgotBtn():''}${pinBtns('lkAllSave',t('save'))}`)},
+  lkAll(){const sets=lockSets();openModal(`<h2>🔒 ${t('lkAll')}</h2>${sets.map((l,i)=>pinInput('f_cur'+i,`${t('pinCur')} — ${l.map(lkName).join(' · ')}`,i===0)).join('')}${pinInput('f_pin1',t('pinNew'),!sets.length)}${pinInput('f_pin2',t('pinAgain'))}${pinErrBox(sets.length)}${sets.length?forgotBtn():''}${pinBtns('lkAllSave',t('save'))}`)},
   async lkAllSave(d,btn){const a=$('#f_pin1').value.trim(),b=$('#f_pin2').value.trim(),sets=lockSets();
     if(!/^\d{4,8}$/.test(a)){err(t('pinFmt'));return}if(a!==b){err(t('pinMismatch'));return}
     if(btn.disabled)return;
@@ -1347,7 +1360,7 @@ function onSetSnap(snap,gen){
            write it back once in the new format with the SAME u. Every device writes the same content and none writes after seeing the new format, so it settles. */
         const old=g==='lock'&&('lockHash' in r||'lockSalt' in r);if(old){r={u:ru,locks:locksFromOld(r.lockHash,r.lockSalt)};again=true}
         if(sig(r,fl)===sig(st,fl)){if(ru>=lu&&(gu[g]!==ru||gsu[g]!==ru)){gu[g]=ru;gsu[g]=ru;ch=true}if(old){gsu[g]=undefined;ch=true}continue}
-        const take=ru>lu||(initial&&lu===1&&gsu[g]===undefined)||(ru===lu&&sig(r,fl)>sig(st,fl));
+        const take=ru>lu||(initial&&lu===1&&gsu[g]===undefined)||(ru===lu&&rank(r,fl)>rank(st,fl));
         if(take){fl.forEach(x=>{if(r[x]===undefined||r[x]===null)delete st[x];else st[x]=x==='locks'?normLocks(r[x]):r[x]});gu[g]=ru;gsu[g]=old?undefined:ru;SNAP.settings[g]=sig(st,fl);ch=true;data=true}
         else if(gsu[g]===gu[g]){gsu[g]=undefined;ch=true;again=true}}}
     if(ch)await kvSet('settings',S.settings);
@@ -1410,7 +1423,7 @@ Object.assign(A,{
     if(btn.disabled)return;btn.disabled=true;
     try{const u=CL.auth.currentUser;await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(CLOUD_EMAIL,pinPass(cur)));await u.updatePassword(pinPass(a));closeModal();toast(t('cpinDone'))}
     catch(e){btn.disabled=false;err(siErr(e))}},
-  /* forgotten lock PIN: whoever knows the canteen PIN may clear all four locks. Firebase checks it (and limits tries), so it needs internet; it also works during the 15-minute lockout */
+  /* forgotten lock PIN: whoever knows the canteen PIN may clear all five locks. Firebase checks it (and limits tries), so it needs internet; it also works during the 15-minute lockout */
   lkReset(){openModal(`<h2>🔓 ${t('lkReset')}</h2><p class="mute" style="margin:0">${t('lkResetHelp')}</p>${pinInput('f_cpin',t('cpinCur'),true)}<div class="errmsg" id="f_err">${navigator.onLine?'':t('lkResetNet')}</div>${pinBtns('lkResetGo',t('lkResetGo'))}`)},
   async lkResetGo(d,btn){const i=$('#f_cpin'),v=i.value.trim();
     if(!/^\d{6,12}$/.test(v)){err(t('siFmt'));return}if(!navigator.onLine){err(t('lkResetNet'));return}
