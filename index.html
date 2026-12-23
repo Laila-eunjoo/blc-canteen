@@ -287,6 +287,8 @@ const kvGet=k=>new Promise((res,rej)=>{const r=db.transaction('kv').objectStore(
 const kvSet=(k,v)=>idb(['kv'],'readwrite',tr=>{tr.objectStore('kv').put(v,k)});
 /* item fields shared between devices; anything else on an item (u = updated ms, su = last uploaded u, stock) is local */
 const PF=['name','role','group','code','no','active'],QF=['name','price','barcode','cost','reorder','active','sb'];
+/* receipt printing: the owner turned it off on 2026-12-23. false = no printing after a payment, no receipt buttons or settings, WebUSB never touched. Set true to bring it all back. QR card printing is separate. */
+const RECEIPTS=false;
 /* shared settings, synced per group; language, backup folder, printer, lockout counter stay on each device */
 const SG={shop:['shop','cur','reorder'],lock:['locks'],rc:['rcAuto','rcWidth']};
 /* locks: {people:{h,s},…} = salted hash + salt per tab, plus "search" = picking a customer by name on Sell; always in the same key order (Firestore returns map keys sorted), null when nothing is locked */
@@ -469,7 +471,7 @@ function renderPOS(){
       <div class="mute">${t(per.role)}${per.group?' · '+esc(per.group):''}${P.manual?' · '+t('manualPick'):''}</div>
       <div class="bal">${t('balance')}: <b>${money(bal)}</b></div></div>`
     :`<div class="cust"><div class="scanmsg">📷 ${t('scanPrompt')}</div>${searchLocked()?`<button id="psearchLk" data-act="searchGate" style="width:100%">🔒 ${t('findByName')}</button>`:`<input id="psearch" placeholder="${t('findByName')}" autocomplete="off"><div class="results" id="pres"></div>`}</div>`;
-  view.innerHTML=`<div class="pos${P.done?' paid':''}">${P.done?`<div class="done" role="status"><div class="msg"><i>✓</i><span>${t('paid')}</span></div><div class="who">${esc(P.done.name)} · ${fmt(P.done.total)}</div><div class="row"><div class="bal">${t('balance')}: <b>${money(P.done.bal)}</b></div><span class="sp"></span>${P.done.txId?`<button class="small" data-act="receipt" data-id="${P.done.txId}">🧾 ${t('receipt')}</button>`:''}</div></div>`:''}<section>
+  view.innerHTML=`<div class="pos${P.done?' paid':''}">${P.done?`<div class="done" role="status"><div class="msg"><i>✓</i><span>${t('paid')}</span></div><div class="who">${esc(P.done.name)} · ${fmt(P.done.total)}</div><div class="row"><div class="bal">${t('balance')}: <b>${money(P.done.bal)}</b></div><span class="sp"></span>${RECEIPTS&&P.done.txId?`<button class="small" data-act="receipt" data-id="${P.done.txId}">🧾 ${t('receipt')}</button>`:''}</div></div>`:''}<section>
     <div class="grid">${prods.map(p=>`<button class="prod" data-act="addItem" data-id="${p.id}"><b>${esc(p.name)}</b><span>${fmt(p.price)}</span>${p.stock!=null?`<small class="${p.stock<=0?'neg':isLow(p)?'warnc':'mute'}">${p.stock<=0?t('soldOut')+' ':''}${t('stock')} ${p.stock}</small>`:''}</button>`).join('')}
     <button class="prod other" data-act="customItem">+ ${t('otherAmt')}</button></div>
     ${prods.length?'':`<p class="mute">${t('noProducts')}</p>`}</section>
@@ -500,7 +502,7 @@ async function pay(){
   }catch(e){beep(false);toast(String(e&&e.message||e),'err')}
   finally{paying=false;render()}
   if(paid)window.scrollTo(0,0);
-  if(paid&&S.settings.rcAuto!==false)printReceipt(paid);
+  if(RECEIPTS&&paid&&S.settings.rcAuto!==false)printReceipt(paid);
 }
 /* a scanner set to another keyboard layout or with a prefix/suffix turned on can send "!$^..." for digits or wrap the code;
    when the raw text is unknown, try the shifted-digit reading and any 12-digit run inside it */
@@ -757,7 +759,7 @@ async function usbOpen(dev){
   catch(e){usbErr=String(e&&e.message||e);try{await dev.close()}catch(_){}return false}
 }
 async function usbAuto(){
-  if(!navigator.usb)return;
+  if(!RECEIPTS||!navigator.usb)return;
   try{for(const d of await navigator.usb.getDevices())if(await usbOpen(d))break}catch(e){}
   navigator.usb.addEventListener('connect',async e=>{if(!usbDev&&await usbOpen(e.device)){toast(t('usbReady'));if(tab==='settings')renderSettings()}});
   navigator.usb.addEventListener('disconnect',e=>{if(e.device===usbDev){usbDev=null;usbEp=null;if(tab==='settings')renderSettings()}});
@@ -769,7 +771,7 @@ function usbPrint(bytes){
   return usbBusy;
 }
 async function printReceipt(x){
-  if(!x||x.type!=='sale')return;
+  if(!RECEIPTS||!x||x.type!=='sale')return;
   if(usbDev){try{await usbPrint(escposRaster(receiptCanvas(x)));return}
     catch(e){usbBusy=Promise.resolve();usbErr=String(e&&e.message||e);usbDev=null;toast(`${t('usbFail')}: ${usbErr}`,'err');return}}
   printReceiptPage(x);
@@ -939,7 +941,7 @@ function histTxBody(){
   return `<div class="stats"><div class="stat"><b>${fmt(sales)}</b><span>${t('sales')}</span></div><div class="stat"><b>${money(pf.pr)}</b><span>${t('profit')}</span></div><div class="stat"><b>${n}</b><span>${t('txCount')}</span></div><div class="stat"><b>${fmt(tops)}</b><span>${t('topups')}</span></div><div class="stat"><b>${fmt(adj)}</b><span>${t('adjusts')}</span></div></div>
   ${prodRows.length?`<div class="card" style="margin-bottom:14px"><h2>${t('byProduct')}</h2><table><thead><tr><th>${t('product')}</th><th class="num">${t('qty')}</th><th class="num">${t('amount')}</th><th class="num">${t('profit')}</th></tr></thead><tbody>${prodRows.map(([k,v])=>`<tr><td>${esc(k)}</td><td class="num">${v.q}</td><td class="num">${fmt(v.a)}</td><td class="num">${v.pr!=null?money(v.pr):'<span class="mute">—</span>'}</td></tr>`).join('')}</tbody></table>${pf.miss?`<p class="mute" style="font-size:13px;margin:10px 0 0">${t('profitNote')} ${fmt(pf.miss)}</p>`:''}</div>`:''}
   <div class="card"><div class="tablewrap"><table><thead><tr><th>#</th><th>${t('time')}</th><th>${t('who')}</th><th>${t('kind')}</th><th>${t('what')}</th><th class="num">${t('amount')}</th><th></th></tr></thead><tbody>
-  ${list.slice().reverse().map(x=>{const p=personById(x.pid),dead=isDead(x);return `<tr class="${dead?'void':''}"><td class="mute">${x.id}</td><td class="mute">${dt(x.ts)}</td><td>${esc(p?p.name:'?')}</td><td>${typeName(x)}</td><td>${txLabel(x)}</td><td class="num">${money(x.amount)}</td><td class="num" style="white-space:nowrap">${x.type==='sale'?`<button class="small" data-act="receipt" data-id="${x.id}" title="${t('receipt')}">🧾</button> `:''}${dead?`<span class="mute">${t('voided')}</span>`:x.type==='void'?'':`<button class="small danger" data-act="voidTx" data-id="${x.id}">${t('voidT')}</button>`}</td></tr>`}).join('')||`<tr><td colspan="7" class="mute">${t('noTx')}</td></tr>`}
+  ${list.slice().reverse().map(x=>{const p=personById(x.pid),dead=isDead(x);return `<tr class="${dead?'void':''}"><td class="mute">${x.id}</td><td class="mute">${dt(x.ts)}</td><td>${esc(p?p.name:'?')}</td><td>${typeName(x)}</td><td>${txLabel(x)}</td><td class="num">${money(x.amount)}</td><td class="num" style="white-space:nowrap">${RECEIPTS&&x.type==='sale'?`<button class="small" data-act="receipt" data-id="${x.id}" title="${t('receipt')}">🧾</button> `:''}${dead?`<span class="mute">${t('voided')}</span>`:x.type==='void'?'':`<button class="small danger" data-act="voidTx" data-id="${x.id}">${t('voidT')}</button>`}</td></tr>`}).join('')||`<tr><td colspan="7" class="mute">${t('noTx')}</td></tr>`}
   </tbody></table></div></div>`;
 }
 function csvOut(name,rows){const q=v=>`"${String(v??'').replace(/"/g,'""')}"`;download(name,'﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n'),'text/csv')}
@@ -976,14 +978,14 @@ function renderSettings(){
    <div class="row" style="align-items:flex-end"><label style="flex:2">${t('shopName')}<input id="s_shop" value="${esc(S.settings.shop)}"></label><label style="flex:1">${t('currency')}<input id="s_cur" value="${esc(S.settings.cur)}"></label>
    <label style="flex:1">${t('language')}<select id="s_lang"><option value="ko" ${S.settings.lang==='ko'?'selected':''}>한국어</option><option value="en" ${S.settings.lang==='en'?'selected':''}>English</option></select></label><button class="primary" data-act="saveSettings">${t('save')}</button></div>
    <div class="row" style="align-items:flex-end;margin-top:12px"><label style="max-width:200px">${t('reorderDefault')}<input id="s_reorder" inputmode="numeric" value="${S.settings.reorder!=null?S.settings.reorder:''}"></label><span class="mute" style="flex:1;font-size:13px">${t('reorderDefaultHelp')}</span></div></div>
-  <div class="card" style="margin-bottom:14px;max-width:640px"><h2>🧾 ${t('receipt')}</h2>
+  ${RECEIPTS?`<div class="card" style="margin-bottom:14px;max-width:640px"><h2>🧾 ${t('receipt')}</h2>
    <div class="row" style="align-items:flex-end"><label class="chk" style="display:flex;gap:8px;align-items:center;flex:2"><input type="checkbox" id="s_rcauto" ${S.settings.rcAuto!==false?'checked':''}> ${t('rcAutoLbl')}</label>
    <label style="flex:1">${t('rcWidthLbl')}<select id="s_rcw"><option value="58" ${rcWidth()===58?'selected':''}>58 mm</option><option value="80" ${rcWidth()===80?'selected':''}>80 mm</option></select></label>
    <button class="primary" data-act="rcSave">${t('save')}</button><button data-act="rcTest">${t('rcTest')}</button></div>
    <div class="row" style="margin-top:12px"><span>${t('usbPrinter')}: ${usbDev?`<b class="pos-n">✓ ${t('usbOn')}</b> <span class="mute">(${esc(usbDev.productName||'USB')})</span>`:`<b class="neg">${t('usbOff')}</b>`}</span><span class="sp"></span>
    ${navigator.usb?`<button class="${usbDev?'':'primary'}" data-act="usbConnect">🔌 ${t('usbConnect')}</button>`:`<span class="mute">${t('usbNoApi')}</span>`}</div>
    ${usbErr&&!usbDev?`<p class="neg" style="font-size:13px;margin:8px 0 0">${esc(usbErr)}<br>${t('usbDriverHint')}</p>`:''}
-   <p class="mute" style="font-size:13px;margin:10px 0 0">${t('rcHelp')}</p></div>
+   <p class="mute" style="font-size:13px;margin:10px 0 0">${t('rcHelp')}</p></div>`:''}
   <div class="card" style="max-width:640px"><h2>${t('backup')}</h2><p class="mute">${fs?t('bkHelp'):t('bkUnsupported')}</p>
    <p>${t('bkConnected')}: <b>${dirH?esc(dirH.name):'—'}</b>${dirH&&!dirOK?` <span class="neg">(${t('bkReconnect')})</span>`:''}<br>${t('lastBk')}: <b>${lastBackup?dt(lastBackup):t('never')}</b>${backupErr?`<br><span class="neg">${t('bkFail')}: ${esc(backupErr)}</span>`:''}</p>
    <div class="row">${fs?`<button class="primary" data-act="bkFolder">${t('bkFolder')}</button>`:''}<button data-act="bkNow">${t('bkNow')}</button><button class="danger" data-act="restorePick">${t('restore')}</button><input type="file" id="s_file" style="display:none"></div></div>`;
@@ -1076,7 +1078,7 @@ const A={
   pickPerson(d){if(searchLocked()){render();pinGate('search');return}const p=personById(d.id);if(!p)return;P.person=p;P.manual=true;P.done=null;render()},
   dropPerson(){P.person=null;P.manual=false;render()},
   receipt(d){printReceipt(S.tx.find(x=>x.id===+d.id))},
-  async usbConnect(){
+  async usbConnect(){if(!RECEIPTS)return;
     try{const dev=await navigator.usb.requestDevice({filters:[{classCode:7},{vendorId:0x0483,productId:0x5840}]});
       if(usbDev&&usbDev!==dev){try{await usbDev.close()}catch(_){}usbDev=null}
       if(await usbOpen(dev))toast(t('usbReady'));else toast(t('usbFail'),'err')}
