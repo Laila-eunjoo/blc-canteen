@@ -95,6 +95,21 @@ button.big{font-size:20px;padding:16px;border-radius:12px}
 .dlg label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
 .dlg label.chk{flex-direction:row;align-items:center;color:var(--ink);font-size:15px}
 .dlg .btns{display:flex;justify-content:flex-end;gap:8px;margin-top:4px;flex-wrap:wrap}
+/* bulk top-up: the list scrolls inside the dialog, the buttons stay in view */
+#modal:has(#b_grid,.btlist){padding:2vh 12px}
+.dlg.wide:has(#b_grid,.btlist){max-width:900px;max-height:96vh;padding:14px 18px;gap:10px;overflow:auto}
+.btrow{align-items:flex-end}
+.btrow button{min-height:40px}
+#b_nums{min-height:42px;resize:vertical;border:1px solid #cbd0d8;border-radius:8px}
+.btgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:5px;overflow:auto;flex:1 1 auto;min-height:110px;align-content:start}
+.btgrid button{padding:2px 4px;min-height:41px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;min-width:0}
+.btgrid small{font-size:11px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btgrid small:empty{display:none}
+.btgrid button.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.btlist{flex:1 1 auto;min-height:110px}
+.btlist td{padding:5px 10px}
+.btlist th{position:sticky;top:0}
+.bmark{color:var(--mute)}
 /* PIN boxes are plain text fields (a password field makes the browser offer to save it), masked here.
    A browser without text-security shows no characters at all (html.nosec: transparent text), never the digits. */
 .pinx{-webkit-text-security:disc}
@@ -163,6 +178,8 @@ student:['학생','Student'],teacher:['선생님','Teacher'],name:['이름','Nam
 add:['추가','Add'],bulkAdd:['여러 명 한번에 추가','Add many'],printCards:['QR 카드 인쇄','Print QR cards'],topup:['충전','Top up'],edit:['수정','Edit'],
 search:['검색','Search'],active:['사용 중','Active'],disabled:['중지','Disabled'],save:['저장','Save'],cancel:['취소','Cancel'],del:['삭제','Delete'],close:['닫기','Close'],
 totalBal:['잔액 합계 (맡아둔 돈)','Total balances held'],totalCredit:['외상 합계 (받을 돈)','Total credit owed'],count:['인원','People'],
+btTitle:['일괄 충전','Bulk top-up'],btMark:['일괄','bulk'],btAmt:['1인당 금액','Amount each'],btNums:['카드 번호','Card numbers'],btFrom:['부터','From'],btTo:['까지','To'],btRange:['범위 추가','Add range'],btNone:['모두 해제','None'],btNobody:['번호가 있는 카드가 없습니다','Nobody has a card number'],btNext:['확인','Confirm'],btBack:['뒤로','Back'],
+btPerson:['명','person'],btPeopleN:['명','people'],btBad:['번호가 아님','Not a number'],btMissing:['해당하는 사람이 없는 번호','No person with number'],btTwo:['두 사람이 같은 번호를 씀','Two people share number'],btPick:['사람을 한 명 이상 고르세요','Choose at least one person'],btFix:['빨간색 번호를 고치세요','Fix the numbers in red'],btTooBig:['금액이 너무 큽니다','Amount is too large'],btCheck:['일괄 충전 확인','Check the bulk top-up'],btNew:['충전 후 잔액','New balance'],btChanged:['그 사이에 사람 정보가 바뀌었습니다. 다시 확인하세요.','The people list changed. Please check again.'],
 bulkHelp:['한 줄에 한 명씩 입력하세요. 쉼표 뒤에 학년/반을 쓸 수 있습니다. 예: 김민수, 3-1','One person per line. Optional class after a comma, e.g. Juan Cruz, G3-A'],
 amount:['금액','Amount'],memo:['메모','Note'],adjust:['조정 (정정)','Adjustment'],adjustHelp:['조정은 마이너스도 가능합니다 (예: -50). 메모가 필요합니다.','Adjustments may be negative (e.g. -50). A note is required.'],
 kind:['종류','Kind'],reissue:['카드 재발급 (분실 시)','Reissue card (if lost)'],reissued:['새 코드가 발급되었습니다. 이전 카드는 더 이상 쓸 수 없습니다. 새 카드를 인쇄하세요.','New code issued. The old card no longer works. Print the new card.'],
@@ -370,10 +387,12 @@ function recomputeStock(){const D=new Map(),add=(id,q)=>{if(id&&q)D.set(id,(D.ge
 const balOf=id=>S.bal.get(id)||0;
 const personById=id=>S.people.find(p=>p.id===id);
 /* every row gets a global id (gid) and sy=0 "not uploaded yet"; stock follows from the row (no product write needed) */
-async function addTx(x){
-  if(!x.gid)x.gid=uid();x.sy=0;
-  await idb(['tx'],'readwrite',tr=>{const r=tr.objectStore('tx').add(x);r.onsuccess=()=>{x.id=r.result}});
-  S.tx.push(x);S.txG.set(x.gid,x);applyTx(x);if(x.type==='sale'||x.type==='void')recomputeStock();afterWrite();
+const addTx=x=>addTxs([x]);
+/* several rows at once: one database transaction (all of them or none), then one backup/sync trigger */
+async function addTxs(xs){
+  xs.forEach(x=>{if(!x.gid)x.gid=uid();x.sy=0});
+  await idb(['tx'],'readwrite',tr=>{const os=tr.objectStore('tx');xs.forEach(x=>{const r=os.add(x);r.onsuccess=()=>{x.id=r.result}})});
+  xs.forEach(x=>{S.tx.push(x);S.txG.set(x.gid,x);applyTx(x)});if(xs.some(x=>x.type==='sale'||x.type==='void'))recomputeStock();afterWrite();
 }
 const isKnownCode=c=>S.people.some(p=>p.code===c)||S.products.some(p=>p.barcode===c);
 async function savePeople(){stampItems('people');
@@ -625,7 +644,7 @@ function renderPeople(){
   const byCode=new Map();S.people.forEach(p=>{if(p.active&&p.code)byCode.set(p.code,(byCode.get(p.code)||[]).concat(p))});const dups=[...byCode.values()].filter(l=>l.length>1);
   view.innerHTML=(dups.length?`<div class="credit" style="margin-bottom:14px">⚠ ${t('dupCards')}: ${dups.map(l=>`${cardLabel(l[0])} (${l.map(p=>esc(p.name)).join(' / ')})`).join(', ')}</div>`:'')+`<div class="stats"><div class="stat"><b>${S.people.filter(p=>p.active).length}</b><span>${t('count')}</span></div><div class="stat"><b>${fmt(held)}</b><span>${t('totalBal')}</span></div><div class="stat"><b class="${owed?'neg':''}">${fmt(owed)}</b><span>${t('totalCredit')}</span></div></div>
   <div class="card"><div class="row" style="margin-bottom:12px"><input id="pq" placeholder="${t('search')}" value="${esc(peopleQ)}" style="max-width:240px"><span class="sp"></span>
-    <button class="primary" data-act="personDlg">+ ${t('add')}</button><button data-act="bulkDlg">${t('bulkAdd')}</button><button data-act="printDlg">🖨 ${t('printCards')}</button><button data-act="cardsPick">📥 ${t('cardsImport')}</button><input type="file" id="p_cards" style="display:none"></div>
+    <button class="primary" data-act="personDlg">+ ${t('add')}</button><button data-act="btOpen">${t('btTitle')}</button><button data-act="bulkDlg">${t('bulkAdd')}</button><button data-act="printDlg">🖨 ${t('printCards')}</button><button data-act="cardsPick">📥 ${t('cardsImport')}</button><input type="file" id="p_cards" style="display:none"></div>
   <div class="tablewrap"><table><thead><tr><th>${t('name')}</th><th>${t('role')}</th><th>${t('group')}</th><th>${t('card')}</th><th class="num">${t('balance')}</th><th></th></tr></thead><tbody id="ptb">${peopleRows()}</tbody></table></div></div>`;
 }
 function newCode(){for(;;){const a=new Uint32Array(12);crypto.getRandomValues(a);let c=String(1+a[0]%9);for(let i=1;i<12;i++)c+=a[i]%10;if(!isKnownCode(c))return c}}
@@ -673,8 +692,66 @@ function topupDlg(id){
 function txLabel(x){
   if(x.type==='sale')return (x.items||[]).map(i=>`${esc(i.n)}${i.q>1?' ×'+i.q:''}`).join(', ')+(x.manual?` <span class="mute">(${t('byName')})</span>`:'');
   if(x.type==='void'){const tg=voidTarget(x);return `${t('voidT')} #${tg?tg.id:'?'}`+(x.memo?' · '+esc(x.memo):'')}
-  return esc(x.memo||'');
+  return (x.bid?`<span class="chip bmark">${t('btMark')}</span> `:'')+esc(x.memo||'');
 }
+/* ───────── bulk top-up: one amount for many card numbers ─────────
+   Step 1 picks the people: the text box and the number buttons show the same selection. Step 2 lists everybody; only its button writes, one ordinary top-up row per person (plus a shared bid). */
+const BT={amt:'',nums:'',memo:'',ids:[],cents:0,busy:false};
+const BT_MAX=100000*100; /* per person, against a slipped finger */
+/* card number → person. Only people in use; a number held by two of them could charge the wrong one, so it cannot be used (dup) */
+function btPeople(){const m=new Map(),dup=new Set();
+  S.people.forEach(p=>{const n=+p.no;if(!p.active||!(n>0))return;if(m.has(n))dup.add(n);else m.set(n,p)});
+  dup.forEach(n=>m.delete(n));return {m,dup}}
+/* "1-10, 15 20~25" → {nums (sorted, once each), bad: pieces that are not a number or range}. A reversed range (5-3) is read as 3-5 */
+function parseNums(s){const set=new Set(),bad=[];
+  String(s).replace(/[ \t]*[-~–—～〜][ \t]*/g,'-').split(/[\s,;，、]+/).filter(Boolean).forEach(w=>{
+    const r=/^(\d{1,4})(?:-(\d{1,4}))?$/.exec(w);if(!r){bad.push(w);return}
+    const a=+r[1],b=r[2]==null?a:+r[2];for(let i=Math.min(a,b);i<=Math.max(a,b);i++)set.add(i)});
+  return {nums:[...set].sort((a,b)=>a-b),bad}}
+function fmtNums(l,f=String){const o=[];l=l.slice().sort((a,b)=>a-b);
+  for(let i=0;i<l.length;){let j=i;while(l[j+1]===l[j]+1)j++;o.push(i===j?f(l[i]):f(l[i])+'-'+f(l[j]));i=j+1}
+  return o.join(', ')}
+/* stricter than parseAmt, which would read "1 000" as 1. NaN = not an amount */
+const btAmount=v=>/^[\d,]*\.?\d*$/.test(v.trim())?parseAmt(v.trim()):NaN;
+/* a printed card without a real name is called "No. 07": the number is on the button already */
+const btName=p=>/^No\.\s*\d+$/i.test(p.name)?'':p.name;
+const btCount=n=>nu(n,n===1?'btPerson':'btPeopleN');
+/* one button per type of person, when that type's numbers form a block of their own */
+function btGroups(m){const g=['student','teacher'].map(role=>{const l=[...m].filter(([,p])=>p.role===role).map(([n])=>n);return {role,l,a:Math.min(...l),b:Math.max(...l)}}).filter(x=>x.l.length>1);
+  return g.length<2||g.some(x=>[...m].some(([n,p])=>p.role!==x.role&&n>=x.a&&n<=x.b))?[]:g}
+function btStep1(){const {m}=btPeople();
+  openModal(`<h2>${t('btTitle')}</h2>
+   <div class="row btrow"><label style="width:130px">${t('btAmt')} (${esc(S.settings.cur)})<input id="f_amt" inputmode="decimal" autocomplete="off" autofocus value="${esc(BT.amt)}"></label>
+    ${[50,100,200,500,1000].map(v=>`<button class="small" data-act="btQuick" data-v="${v}">+${v}</button>`).join('')}
+    <label style="flex:1;min-width:160px">${t('memo')}<input id="f_memo" autocomplete="off" value="${esc(BT.memo)}"></label></div>
+   <div class="row btrow"><label style="flex:1;min-width:230px">${t('btNums')}<textarea id="b_nums" rows="1" autocomplete="off" spellcheck="false" placeholder="1-10, 15, 20-25">${esc(BT.nums)}</textarea></label>
+    <label style="width:64px">${t('btFrom')}<input id="b_from" inputmode="numeric" autocomplete="off" data-go="#b_add"></label><label style="width:64px">${t('btTo')}<input id="b_to" inputmode="numeric" autocomplete="off" data-go="#b_add"></label><button id="b_add" data-act="btRange">+ ${t('btRange')}</button></div>
+   <div class="row"><button class="small" data-act="btSet" data-v="all">${t('all')}</button><button class="small" data-act="btSet" data-v="">${t('btNone')}</button>${btGroups(m).map(x=>`<button class="small" data-act="btSet" data-v="${x.role}">${t(x.role)} ${pad(x.a)}–${pad(x.b)}</button>`).join('')}</div>
+   <div class="btgrid" id="b_grid">${[...m].sort((a,b)=>a[0]-b[0]).map(([n,p])=>`<button data-act="btNum" data-n="${n}"><b>${pad(n)}</b><small>${esc(btName(p))}</small></button>`).join('')||`<span class="mute">${t('btNobody')}</span>`}</div>
+   <div class="errmsg" id="f_err"></div>
+   <div class="row"><b id="b_sum" style="font-size:17px"></b><span class="mute" id="b_why"></span><span class="sp"></span><button data-act="closeModal">${t('cancel')}</button><button class="primary" id="b_next" data-act="btReview" data-primary>${t('btNext')}</button></div>`,true);
+  btSync()}
+/* reads the dialog into BT and redraws what depends on it; returns the usable people */
+function btSync(){const {m,dup}=btPeople(),r=parseNums($('#b_nums').value),ok=r.nums.filter(n=>m.has(n)),two=r.nums.filter(n=>dup.has(n)),none=r.nums.filter(n=>!m.has(n)&&!dup.has(n));
+  BT.amt=$('#f_amt').value;BT.memo=$('#f_memo').value;BT.nums=$('#b_nums').value;
+  const sel=new Set(ok),a=btAmount(BT.amt),c=a>0&&a<=BT_MAX?a:0;
+  modalEl.querySelectorAll('[data-act=btNum]').forEach(b=>{const on=sel.has(+b.dataset.n);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+  const bad=[r.bad.length?`${t('btBad')}: ${r.bad.join(', ')}`:'',none.length?`${t('btMissing')}: ${fmtNums(none)}`:'',two.length?`${t('btTwo')}: ${fmtNums(two)}`:''].filter(Boolean);
+  err(bad.join(' · '));
+  $('#b_sum').textContent=`${btCount(ok.length)} × ${c?fmt(c):'—'} = ${c?fmt(c*ok.length):'—'}`;
+  const why=bad.length?t('btFix'):!c?t(a>BT_MAX?'btTooBig':'needAmount'):!ok.length?t('btPick'):'';
+  $('#b_why').textContent=why;$('#b_next').disabled=!!why;
+  return {m,ok,r,left:r.bad.concat(none.length?[fmtNums(none)]:[],two.length?[fmtNums(two)]:[]),c,why}}
+/* the buttons rewrite the text box; pieces that need fixing stay in it */
+function btWrite(nums,left){$('#b_nums').value=[fmtNums(nums)].concat(left||[]).filter(Boolean).join(', ');btSync()}
+function btStep2(){const l=BT.ids.map(personById),c=BT.cents;
+  openModal(`<h2>${t('btCheck')}</h2>
+   <div>${btCount(l.length)} × ${fmt(c)} = <b style="font-size:19px">${fmt(c*l.length)}</b>${BT.memo.trim()?` <span class="mute">· ${t('memo')}: ${esc(BT.memo.trim())}</span>`:''}</div>
+   <div class="tablewrap btlist"><table><thead><tr><th>No.</th><th>${t('name')}</th><th class="num">${t('balance')}</th><th class="num">${t('btNew')}</th></tr></thead><tbody>${l.map(p=>`<tr><td>${pad(+p.no)}</td><td>${esc(btName(p))||'<span class="mute">—</span>'}</td><td class="num">${money(balOf(p.id))}</td><td class="num"><b>${money(balOf(p.id)+c)}</b></td></tr>`).join('')}</tbody></table></div>
+   <div class="errmsg" id="f_err"></div>
+   <div class="btns"><button data-act="btBack">${t('btBack')}</button><button class="primary" id="b_go" data-act="btGo" disabled>${S.settings.lang==='en'?`${t('topup')} ${btCount(l.length)}`:`${btCount(l.length)} ${t('topup')}`}</button></div>`,true);
+  /* the second tap of a double tap on the step 1 button must not land on this one */
+  const b=$('#b_go');setTimeout(()=>{if(b.isConnected&&!BT.busy)b.disabled=false},600)}
 const typeName=x=>({sale:t('sale'),topup:t('topup'),adjust:t('adjust'),void:t('voidT')})[x.type];
 function personTx(id){
   const p=personById(id),list=S.tx.filter(x=>x.pid===id).sort((a,b)=>a.ts-b.ts||a.id-b.id).slice(-30).reverse();
@@ -1102,13 +1179,29 @@ const A={
   async saveBulk(){const role=$('#f_role').value;let n=0;$('#f_bulk').value.split(/\r?\n/).forEach(l=>{const i=l.indexOf(',');const name=(i<0?l:l.slice(0,i)).trim(),group=i<0?'':l.slice(i+1).trim();if(!name)return;S.people.push({id:uid(),name,role,group,code:newCode(),active:true});n++});
     if(!n){err(t('needName'));return}await savePeople();closeModal();render();toast(`${n} ${t('added')}`)},
   topupDlg(d){topupDlg(d.id)},
-  quickAmt(d){const el=$('#f_amt');const cur=parseFloat(el.value)||0;el.value=cur+(+d.v);el.focus()},
+  quickAmt(d){const el=$('#f_amt');const cur=(parseAmt(el.value)||0)/100;el.value=cur+(+d.v);el.focus()},
   async saveTopup(d,btn){const kind=$('#f_kind').value,a=parseAmt($('#f_amt').value),memo=$('#f_memo').value.trim();
     if(!isFinite(a)||a===0||(kind==='topup'&&a<0)){err(t('needAmount'));return}
     if(kind==='adjust'&&!memo){err(t('needMemo'));return}
     if(btn.disabled)return;btn.disabled=true;
     try{await addTx({ts:Date.now(),type:kind,pid:d.id,amount:a,memo})}catch(e){btn.disabled=false;err(String(e.message||e));return}
     closeModal();render();toast(`${personById(d.id).name}: ${fmt(balOf(d.id))}`)},
+  btOpen(){if(isLocked('people')||BT.busy)return;Object.assign(BT,{amt:'',nums:'',memo:'',ids:[],cents:0});btStep1()},
+  btBack(){if(!BT.busy)btStep1()},
+  btQuick(d){A.quickAmt(d);btSync()},
+  btNum(d){const s=btSync(),n=+d.n;btWrite(s.ok.includes(n)?s.ok.filter(x=>x!==n):s.ok.concat(n),s.left)},
+  btSet(d){const m=btPeople().m;btWrite(!d.v?[]:[...m].filter(([,p])=>d.v==='all'||p.role===d.v).map(([n])=>n))},
+  btRange(){const f=$('#b_from'),e=$('#b_to'),a=f.value.trim(),b=e.value.trim()||a;if(!a){f.focus();return}
+    const s=btSync(),r=parseNums(a+'-'+b);btWrite([...new Set(s.ok.concat(r.nums))],s.left.concat(r.bad));f.value=e.value='';f.focus()},
+  btReview(){if($('#b_from').value.trim()){A.btRange();return} /* a range typed but not added yet: add it, show it, let them press again */
+    const s=btSync();if(s.why)return;BT.ids=s.ok.map(n=>s.m.get(n).id);BT.cents=s.c;btStep2()},
+  async btGo(d,btn){if(BT.busy||btn.disabled||!BT.ids.length)return;
+    if(isLocked('people')){closeModal();return}
+    /* someone was disabled, deleted or renumbered (another device) since step 1: pick again */
+    const m=btPeople().m,now=new Set([...m.values()].map(p=>p.id));if(!BT.ids.every(id=>now.has(id))){btStep1();toast(t('btChanged'),'err');return}
+    BT.busy=true;btn.disabled=true;const ids=BT.ids,c=BT.cents,ts=Date.now(),bid=uid(),memo=BT.memo.trim();
+    try{await addTxs(ids.map(pid=>({ts,type:'topup',pid,amount:c,memo,bid})))}catch(e){btn.disabled=false;err(String(e&&e.message||e));return}finally{BT.busy=false}
+    BT.ids=[];closeModal();render();toast(S.settings.lang==='en'?`Topped up ${btCount(ids.length)} · ${fmt(c*ids.length)}`:`${btCount(ids.length)} 충전 완료 · ${fmt(c*ids.length)}`)},
   personTx(d){PP.id=d.id;tab='person';render();window.scrollTo(0,0)},
   personCsv(d){const p=personById(d.id);txCsv(`canteen-${p.name.replace(/[^\w가-힣]+/g,'_')}.csv`,S.tx.filter(x=>x.pid===d.id))},
   hview(d){H.view=d.v;if(d.v==='daily'&&H.from===H.to)A.hrange({v:'month'});else renderHistory()},
@@ -1210,6 +1303,7 @@ document.addEventListener('input',e=>{
   if(e.target.id==='psearch')renderSearchResults(e.target.value);
   if(e.target.dataset&&e.target.dataset.cl!=null){const i=+e.target.dataset.cl,l=C.lines[i];if(l){l.qty=e.target.value;const c=$('#cd'+i);if(c)c.innerHTML=diffHtml(cntDiff(l));const s=$('#cntSum');if(s)s.textContent=cntTotals()}}
   if(e.target.dataset&&e.target.dataset.rl!=null){const l=R.lines[+e.target.dataset.rl];if(l){l[e.target.dataset.f]=e.target.value;const s=$('#recvSum');if(s)s.textContent=recvTotals()}}
+  if($('#b_nums')&&modalEl.contains(e.target))btSync();
   if(e.target.id==='pq'){peopleQ=e.target.value;$('#ptb').innerHTML=peopleRows()}
 });
 document.addEventListener('change',e=>{
@@ -1225,7 +1319,7 @@ document.addEventListener('change',e=>{
 });
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&modalOpen())closeModal();
-  if(e.key==='Enter'&&modalOpen()&&e.target.tagName==='INPUT'){const b=modalEl.querySelector('[data-primary]');if(b){e.preventDefault();b.click()}}
+  if(e.key==='Enter'&&modalOpen()&&e.target.tagName==='INPUT'){const b=modalEl.querySelector(e.target.dataset.go||'[data-primary]');if(b){e.preventDefault();b.click()}}
 });
 /* ───────── cloud: shared-PIN sign-in + sync (built site only, see CLOUD) ─────────
    IndexedDB stays the working store the screens read; this layer copies it to Firestore and back.
