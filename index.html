@@ -112,6 +112,7 @@ button.big{font-size:20px;padding:16px;border-radius:12px}
 .btlist td{padding:5px 10px}
 .btlist th{position:sticky;top:0}
 .bmark{color:var(--mute)}
+.nmrow{padding:5px 4px;border-top:1px solid var(--line);overflow-wrap:anywhere}
 /* PIN boxes are plain text fields (a password field makes the browser offer to save it), masked here.
    A browser without text-security shows no characters at all (html.nosec: transparent text), never the digits. */
 .pinx{-webkit-text-security:disc}
@@ -257,7 +258,8 @@ stTooSlow:['전송 속도가 너무 느려 코드가 끊깁니다 → 설명서�
 stLenOk:['길이가 충분합니다','Long enough'],stLenNo:['6자리보다 짧아 스캔으로 보지 않습니다','Shorter than 6 characters, not treated as a scan'],
 stPerson:['사람 카드','Person card'],stProduct:['물품','Product'],stUnknownCard:['등록되지 않은 카드 번호 (12자리)','Unregistered card number (12 digits)'],stUnknownCode:['등록되지 않은 바코드 — 물품 탭의 입고 스캔에서 등록할 수 있습니다','Unregistered barcode — register it in Products › Receive'],
 stChars:['자','chars'],stTotal:['걸린 시간','took'],
-cardsImport:['카드 파일 가져오기','Import card file'],badCardsFile:['카드 파일(cards-*.json)이 아닙니다','Not a card file (cards-*.json)'],
+cardsImport:['카드 파일 가져오기','Import card file'],badCardsFile:['카드 파일(cards-*.json)이나 이름 파일(names-*.json)이 아닙니다','Not a card file (cards-*.json) or a names file (names-*.json)'],
+nmTitle:['이름 업데이트 확인','Check the name updates'],nmBad:['이름 파일의 내용이 잘못되었습니다. 바뀐 것은 없습니다','The names file has a mistake in it. Nothing was changed'],nmEntry:['번째 항목','entry'],nmInRestore:['이것은 이름 파일입니다. 사람·잔액 › 카드 파일 가져오기를 쓰세요','This is a names file. Use People › Import card file'],nmSame:['이미 모두 최신 상태입니다','Everything is already up to date'],nmNone:['사용 중인 사람이 없는 번호라 건너뜀','Skipped, nobody in use with this number'],nmTwo:['두 사람이 같은 번호를 써서 건너뜀','Skipped, two people share this number'],nmHand:['직접 입력한 이름을 덮어씀','replaces a name typed by hand'],nmSkipped:['건너뜀','skipped'],
 cardsAdded:['카드 추가:','Cards added:'],receipt:['영수증','Receipt'],customer:['고객','Customer'],rcBefore:['결제 전 잔액','Balance before'],rcAfter:['남은 잔액','Balance now'],rcCredit:['외상','On credit'],rcThanks:['감사합니다','Thank you!'],rcVoid:['취소된 거래','VOIDED'],rcAutoLbl:['결제가 끝나면 영수증 자동 인쇄','Print a receipt after every payment'],rcWidthLbl:['영수증 용지 폭','Receipt paper width'],rcTest:['시험 인쇄','Test print'],rcHelp:['USB로 직접 연결된 영수증 프린터가 있으면 결제 즉시 인쇄 창 없이 바로 나옵니다. 연결이 안 되어 있으면 인쇄 창이 뜹니다. 지난 영수증은 내역 탭의 🧾 버튼으로 다시 뽑을 수 있습니다.','With the receipt printer connected over USB, receipts print straight away with no print window; otherwise a print window opens. Reprint any sale with 🧾 in History.'],
 usbPrinter:['영수증 프린터 (USB 직접)','Receipt printer (direct USB)'],usbOn:['연결됨','Connected'],usbOff:['연결 안 됨','Not connected'],usbConnect:['프린터 연결','Connect printer'],usbReady:['영수증 프린터가 연결되었습니다','Receipt printer connected'],usbFail:['영수증 프린터로 보내지 못했습니다','Could not reach the receipt printer'],usbNoEp:['이 장치에는 인쇄용 출력 단자가 없습니다','This device has no print output'],usbNoApi:['이 브라우저는 USB 직접 연결을 지원하지 않습니다 (Chrome이나 Edge를 쓰세요)','This browser cannot use USB directly (use Chrome or Edge)'],usbDriverHint:['Windows가 프린터를 아직 잡고 있으면 연결되지 않습니다. 장치 관리자에서 이 프린터의 드라이버를 "WinUsb 장치"로 바꾼 뒤 USB를 뺐다 꽂고 다시 연결하세요.','If Windows still holds the printer, it cannot connect. In Device Manager change this printer\'s driver to "WinUsb Device", replug the USB cable and connect again.'],noStore:['이 창에서는 앱이 저장할 수 없습니다 — 카드도 물품도 등록되지 않습니다','This window cannot store anything — no cards or products are registered here'],noStoreHow:['school-canteen 폴더의 canteen.html을 Chrome이나 Edge에서 직접 여세요 (파일을 더블클릭하거나 브라우저 창으로 끌어다 놓기). 앞으로 매번 같은 브라우저로 여세요.','Open canteen.html from the school-canteen folder directly in Chrome or Edge (double-click it, or drag it into a browser window), and always use that same browser.'],cardsBuiltin:['장의 카드(No. 01–60)가 등록되었습니다. [사람·잔액]에서 이름을 넣으세요.','printed cards (No. 01–60) registered. Add names in People.'],cardsSkipped:['이미 있음','already in the app'],cardsBad:['잘못된 줄','invalid'],
 added:['명 추가됨','added'],dupCards:['같은 카드가 두 사람에게 등록되어 있습니다 — 한 명을 [중지]하거나 삭제하세요','One card is registered to two people — disable or delete one of them'],recent:['최근 거래','Recent transactions'],credit:['외상','credit'],
@@ -678,6 +680,32 @@ async function importCards(cards,builtin){
   if(added)await savePeople();
   render();if(builtin){toast(nu(added,'cardsBuiltin'));return}toast(`${t('cardsAdded')} ${added}${skipped?` · ${t('cardsSkipped')} ${skipped}`:''}${bad?` · ${t('cardsBad')} ${bad}`:''}`,added?'':'err');
 }
+/* names file {app:'school-canteen-names',names:[{no,name?,role?}]}: updates people already here, matched by card number. Reviewed first, written on confirm. */
+const NM={names:null,key:'',busy:false};
+function nmPlan(names){const {m,dup}=btPeople(),rows=[],none=[],two=[];let same=0;
+  names.forEach(e=>{const p=m.get(e.no);if(!p){(dup.has(e.no)?two:none).push(e.no);return}
+    const name=e.name&&e.name!==p.name?e.name:'',role=e.role&&e.role!==p.role?e.role:'';
+    if(name||role)rows.push({p,name,role,hand:!!name&&!!btName(p)});else same++});
+  rows.sort((a,b)=>a.p.no-b.p.no);
+  return {rows,same,none,two,key:JSON.stringify([rows.map(r=>[r.p.id,r.p.name,r.name,r.p.role,r.role]),none,two])}}
+function namesFile(o){
+  if(tab!=='people'||isLocked('people'))return;
+  const seen=new Set(),names=[],bad=x=>toast(`${t('nmBad')}${x?` (${x})`:''}`,'err');
+  if(!Array.isArray(o.names)||!o.names.length){bad();return}
+  for(let i=0;i<o.names.length;i++){const e=o.names[i]||{},no=Number(e.no);
+    if(!Number.isInteger(no)||no<1||seen.has(no)||(e.name!=null&&typeof e.name!=='string')||(e.role!=null&&e.role!=='student'&&e.role!=='teacher')){bad(S.settings.lang==='en'?`${t('nmEntry')} ${i+1}`:`${i+1}${t('nmEntry')}`);return}
+    seen.add(no);names.push({no,name:(e.name||'').trim(),role:e.role||''})}
+  NM.names=names;nmReview()}
+function nmReview(){const L=nmPlan(NM.names),en=S.settings.lang==='en',c=L.rows.length,j=L.none.length+L.two.length,nn=L.rows.filter(r=>r.name).length,nr=L.rows.filter(r=>r.role).length;
+  const skip=[L.none.length?`${t('nmNone')}: ${fmtNums(L.none,pad)}`:'',L.two.length?`${t('nmTwo')}: ${fmtNums(L.two,pad)}`:''].filter(Boolean);
+  if(!c){closeModal();toast([L.same?t('nmSame'):''].concat(skip).filter(Boolean).join(' · '),L.same?'':'err');return}
+  NM.key=L.key;
+  openModal(`<h2>${t('nmTitle')}</h2>
+   <div id="n_sum">${en?`${nn} name${nn===1?'':'s'}, ${nr} role${nr===1?'':'s'} to update`:`이름 ${nn}개, 구분 ${nr}개 변경`} · ${en?`${L.same} unchanged`:`그대로 ${L.same}명`} · ${en?`${j} ${t('nmSkipped')}`:`${t('nmSkipped')} ${j}개`}</div>
+   ${skip.map(x=>`<div class="warnc">${esc(x)}</div>`).join('')}
+   <div class="btlist" style="overflow:auto">${L.rows.map(r=>`<div class="nmrow">${cardLabel(r.p)}: ${r.name?`${esc(r.p.name)} → <b>${esc(r.name)}</b>`:btName(r.p)?esc(r.p.name):''}${r.role?`${r.name||btName(r.p)?' · ':''}${t(r.p.role)} → <b>${t(r.role)}</b>`:''}${r.hand?` <span class="warnc">⚠ ${t('nmHand')}</span>`:''}</div>`).join('')}</div>
+   <div class="errmsg" id="f_err"></div>
+   <div class="btns"><button data-act="closeModal">${t('cancel')}</button><button class="primary" id="n_go" data-act="nmGo">${en?`Update ${btCount(c)}`:`${btCount(c)} 업데이트`}</button></div>`,true)}
 const roleSel=v=>`<select id="f_role"><option value="student" ${v==='student'?'selected':''}>${t('student')}</option><option value="teacher" ${v==='teacher'?'selected':''}>${t('teacher')}</option></select>`;
 function personDlg(id){
   const p=id?personById(id):null;
@@ -1186,6 +1214,14 @@ const A={
   reissue(d){ask(t('reissueAsk'),async()=>{const p=personById(d.id);p.code=newCode();await savePeople();render();toast(t('reissued'));personDlg(p.id)})},
   delPerson(d){if(S.tx.some(x=>x.pid===d.id)){err(t('hasTx'));return}ask(t('delAsk'),async()=>{S.people=S.people.filter(p=>p.id!==d.id);await savePeople();render()})},
   cardsPick(){$('#p_cards').click()},
+  async nmGo(d,btn){if(NM.busy||btn.disabled||!NM.names)return;
+    if(isLocked('people')){closeModal();return}
+    /* another device changed someone since the review: show it again */
+    const L=nmPlan(NM.names);if(L.key!==NM.key){nmReview();toast(t('btChanged'),'err');return}
+    NM.busy=true;btn.disabled=true;
+    try{L.rows.forEach(r=>{if(r.name)r.p.name=r.name;if(r.role)r.p.role=r.role});await savePeople()}
+    catch(e){await loadAll();btn.disabled=false;err(String(e&&e.message||e));return}finally{NM.busy=false}
+    NM.names=null;closeModal();render();const c=btCount(L.rows.length);toast(S.settings.lang==='en'?`Updated ${c}`:`${c} 업데이트 완료`)},
   bulkDlg(){openModal(`<h2>${t('bulkAdd')}</h2><p class="mute" style="margin:0">${t('bulkHelp')}</p><label>${t('role')}${roleSel('student')}</label><textarea id="f_bulk" rows="12" autofocus></textarea><div class="errmsg" id="f_err"></div><div class="btns"><button data-act="closeModal">${t('cancel')}</button><button class="primary" data-act="saveBulk">${t('add')}</button></div>`,true)},
   async saveBulk(){const role=$('#f_role').value;let n=0;$('#f_bulk').value.split(/\r?\n/).forEach(l=>{const i=l.indexOf(',');const name=(i<0?l:l.slice(0,i)).trim(),group=i<0?'':l.slice(i+1).trim();if(!name)return;S.people.push({id:uid(),name,role,group,code:newCode(),active:true});n++});
     if(!n){err(t('needName'));return}await savePeople();closeModal();render();toast(`${n} ${t('added')}`)},
@@ -1322,9 +1358,11 @@ document.addEventListener('change',e=>{
   if(k){H[k]=e.target.value;if(H.from>H.to){if(k==='from')H.to=H.from;else H.from=H.to}renderHistory()}
   if(e.target.id==='p_cards'&&e.target.files[0]){const fr=new FileReader();fr.onload=()=>{let o;try{o=JSON.parse(fr.result)}catch(_){o=null}
     if(o&&o.app==='school-canteen'){toast(t('backupInCards'),'err');return}
+    if(o&&o.app==='school-canteen-names'){namesFile(o);return}
     if(!o||o.app!=='school-canteen-cards'||!Array.isArray(o.cards)){toast(t('badCardsFile'),'err');return}importCards(o.cards)};fr.onerror=()=>toast(`${t('badCardsFile')} (${fr.error&&fr.error.message||''})`,'err');fr.readAsText(e.target.files[0]);e.target.value=''}
   if(e.target.id==='s_file'&&e.target.files[0]){const fname=e.target.files[0].name;const fr=new FileReader();fr.onload=()=>{let o;try{o=JSON.parse(fr.result)}catch(_){o=null}
     if(o&&o.app==='school-canteen-cards'&&Array.isArray(o.cards)){importCards(o.cards);return}
+    if(o&&o.app==='school-canteen-names'){toast(t('nmInRestore'),'err');return}
     if(!o||o.app!=='school-canteen'||!Array.isArray(o.tx)||!Array.isArray(o.people)){toast(`${t('notBackup')} (${fname})`,'err');return}
     ask(`${t(CLOUD?'restoreAskCloud':'restoreAsk')} (${o.people.length} / ${o.tx.length})`,()=>restoreFrom(o))};fr.onerror=()=>toast(`${t('notBackup')} (${fname}: ${fr.error&&fr.error.message||''})`,'err');fr.readAsText(e.target.files[0]);e.target.value=''}
 });
