@@ -83,7 +83,9 @@ button.big{font-size:20px;padding:16px;border-radius:12px}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}
 .stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
 .stat b{display:block;font-size:20px}
-.stat span{font-size:13px;color:var(--mute)}
+.stat>span{font-size:13px;color:var(--mute)}
+.stat b span{white-space:nowrap}
+.stat b span+span{color:var(--mute)}
 /* modal */
 #modal{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;align-items:flex-start;justify-content:center;padding:6vh 16px;z-index:20;overflow:auto}
 #modal.on{display:flex}
