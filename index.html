@@ -646,12 +646,14 @@ document.addEventListener('keydown',e=>{
 function addToCart(p){const c=P.cart.find(x=>x.id===p.id&&x.price===p.price);if(c)c.qty++;else P.cart.push({id:p.id,name:p.name,price:p.price,qty:1});P.done=null}
 /* ───────── people ───────── */
 const sortPeople=l=>l.slice().sort((a,b)=>(a.role===b.role?0:a.role==='teacher'?1:-1)||String(a.group||'').localeCompare(b.group||'',undefined,{numeric:true})||a.name.localeCompare(b.name));
+/* lists looked up by card: No. 01, 02, …; people without a number come last, in the order above */
+const sortByNo=l=>sortPeople(l).sort((a,b)=>(+a.no||1e9)-(+b.no||1e9));
 /* a pre-printed card carries a number (No. 01–60); cards made in the app show the last 4 digits of the code */
 const cardLabel=p=>p.no?`No. ${String(p.no).padStart(2,'0')}`:`…${p.code.slice(-4)}`;
 function peopleRows(){
   const q=peopleQ.trim().toLowerCase(),qn=q.replace(/^no\.?\s*/,'');
-  const list=sortPeople(S.people).filter(p=>!q||p.name.toLowerCase().includes(q)||String(p.group||'').toLowerCase().includes(q)||(p.no&&/^\d+$/.test(qn)&&+qn===p.no));
-  return list.map(p=>`<tr class="${p.active?'':'off'}"><td><a href="#" data-act="personTx" data-id="${p.id}" style="color:inherit"><b>${esc(p.name)}</b></a></td><td>${t(p.role)}</td><td>${esc(p.group||'')}</td><td class="mute">${cardLabel(p)}${p.active?'':' · '+t('disabled')}</td><td class="num">${money(balOf(p.id))}</td>
+  const list=sortByNo(S.people).filter(p=>!q||p.name.toLowerCase().includes(q)||String(p.group||'').toLowerCase().includes(q)||(p.no&&/^\d+$/.test(qn)&&+qn===p.no));
+  return list.map(p=>`<tr class="${p.active?'':'off'}"><td class="mute">${cardLabel(p)}${p.active?'':' · '+t('disabled')}</td><td><a href="#" data-act="personTx" data-id="${p.id}" style="color:inherit"><b>${esc(p.name)}</b></a></td><td>${t(p.role)}</td><td>${esc(p.group||'')}</td><td class="num">${money(balOf(p.id))}</td>
     <td class="num"><button class="small primary" data-act="topupDlg" data-id="${p.id}">${t('topup')}</button> <button class="small" data-act="personTx" data-id="${p.id}">${t('history')}</button> <button class="small" data-act="personDlg" data-id="${p.id}">${t('edit')}</button></td></tr>`).join('')||`<tr><td colspan="6" class="mute">—</td></tr>`;
 }
 function renderPeople(){
@@ -660,7 +662,7 @@ function renderPeople(){
   view.innerHTML=(dups.length?`<div class="credit" style="margin-bottom:14px">⚠ ${t('dupCards')}: ${dups.map(l=>`${cardLabel(l[0])} (${l.map(p=>esc(p.name)).join(' / ')})`).join(', ')}</div>`:'')+`<div class="stats"><div class="stat"><b>${S.people.filter(p=>p.active).length}</b><span>${t('count')}</span></div><div class="stat"><b>${fmt(held)}</b><span>${t('totalBal')}</span></div><div class="stat"><b class="${owed?'neg':''}">${fmt(owed)}</b><span>${t('totalCredit')}</span></div></div>
   <div class="card"><div class="row" style="margin-bottom:12px"><input id="pq" placeholder="${t('search')}" value="${esc(peopleQ)}" style="max-width:240px"><span class="sp"></span>
     <button class="primary" data-act="personDlg">+ ${t('add')}</button><button data-act="btOpen">${t('btTitle')}</button><button data-act="bulkDlg">${t('bulkAdd')}</button><button data-act="printDlg">🖨 ${t('printCards')}</button><button data-act="cardsPick">📥 ${t('cardsImport')}</button><input type="file" id="p_cards" style="display:none"></div>
-  <div class="tablewrap"><table><thead><tr><th>${t('name')}</th><th>${t('role')}</th><th>${t('group')}</th><th>${t('card')}</th><th class="num">${t('balance')}</th><th></th></tr></thead><tbody id="ptb">${peopleRows()}</tbody></table></div></div>`;
+  <div class="tablewrap"><table><thead><tr><th>${t('card')}</th><th>${t('name')}</th><th>${t('role')}</th><th>${t('group')}</th><th class="num">${t('balance')}</th><th></th></tr></thead><tbody id="ptb">${peopleRows()}</tbody></table></div></div>`;
 }
 function newCode(){for(;;){const a=new Uint32Array(12);crypto.getRandomValues(a);let c=String(1+a[0]%9);for(let i=1;i<12;i++)c+=a[i]%10;if(!isKnownCode(c))return c}}
 /* pre-printed cards: each becomes a person named "No. 07" until the real name is typed in. A card already in the app is skipped, never duplicated. */
@@ -1262,7 +1264,7 @@ const A={
     renderHistory()},
   hday(d){H.from=H.to=d.d;H.view='tx';H.type='';renderHistory()},
   printDlg,
-  doPrint(){const r=$('#f_prole').value,g=$('#f_pgroup').value;const list=sortPeople(S.people).filter(p=>p.active&&(!r||p.role===r)&&(!g||p.group===g));if(!list.length)return;printCards(list)},
+  doPrint(){const r=$('#f_prole').value,g=$('#f_pgroup').value;const list=sortByNo(S.people).filter(p=>p.active&&(!r||p.role===r)&&(!g||p.group===g));if(!list.length)return;printCards(list)},
   printOne(d){printCards([personById(d.id)])},
   /* products */
   productDlg(d){productDlg(d.id||'')},
